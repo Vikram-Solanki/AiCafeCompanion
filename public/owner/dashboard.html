@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard - The Brew Room</title>
+
+  <!-- Local Chart.js (Strictly no external CDN) -->
+  <script src="/vendor/chart.js"></script>
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-wall: #3F6B4F;
+      --bg-dark: #234330;
+      --cream: #F6EFE2;
+      --cream-card: #FAF6EE;
+      --teal: #2F8F78;
+      --teal-dark: #195849;
+      --coral: #E88A96;
+      --coral-dark: #C96674;
+      --sandy-peach: #F3C9A0;
+      --warm-wood: #B9773F;
+      --warm-wood-dark: #8C5323;
+      --near-black: #1A1A1A;
+      --border-soft: rgba(185, 119, 63, 0.22);
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-wall);
+      background-image: radial-gradient(circle at 50% 15%, #4A7A5B 0%, var(--bg-wall) 60%, var(--bg-dark) 100%);
+      color: var(--near-black);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      padding: 24px 16px 60px;
+    }
+
+    .dashboard-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--cream);
+      border: 3px solid var(--warm-wood);
+      border-radius: 18px;
+      padding: 14px 22px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      font-size: 1.8rem;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #173824;
+    }
+
+    .brand-subtitle {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #486E59;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      background: #EFE8DA;
+      color: #173824;
+      border: 1px solid var(--warm-wood);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-secondary:hover {
+      background: #E5DCB5;
+    }
+
+    .btn-logout {
+      background: var(--coral);
+      color: #ffffff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-logout:hover {
+      background: var(--coral-dark);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      background: var(--cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .period-toggles {
+      display: flex;
+      background: #E9E1D2;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .btn-period {
+      background: transparent;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #486E59;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-period.active {
+      background: var(--teal);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(47, 143, 120, 0.3);
+    }
+
+    .date-selectors {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .date-input {
+      padding: 6px 10px;
+      border: 1.5px solid #D8C8B5;
+      border-radius: 8px;
+      background: #ffffff;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #173824;
+      outline: none;
+    }
+
+    .sample-toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-checkbox {
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--teal);
+    }
+
+    .sample-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(47, 143, 120, 0.15);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal);
+    }
+
+    .comparison-label {
+      font-size: 0.78rem;
+      color: #5A7565;
+      font-weight: 600;
+      width: 100%;
+      margin-top: 4px;
+    }
+
+    /* KPI Cards Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-header {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #486E59;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #173824;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .kpi-change {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .change-up { color: #166534; }
+    .change-down { color: #991b1b; }
+    .change-flat { color: #52525b; }
+
+    /* AI Executive Insights Card */
+    .insights-section {
+      background: #FAF6EE;
+      border: 3px solid var(--warm-wood);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+
+    .insights-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .insights-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #173824;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-generate-insights {
+      background: var(--teal);
+      color: #ffffff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(47, 143, 120, 0.35);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-generate-insights:hover {
+      background: var(--teal-dark);
+      transform: translateY(-1px);
+    }
+
+    .insights-content {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .insights-bullets {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .insights-bullets li {
+      font-size: 0.92rem;
+      color: #173824;
+      line-height: 1.45;
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .insights-bullets li::before {
+      content: "•";
+      color: var(--teal);
+      font-size: 1.4rem;
+      position: absolute;
+      left: 4px;
+      top: -3px;
+    }
+
+    .action-recommendation-box {
+      background: #FFF3D6;
+      border: 1.5px solid var(--warm-wood);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .action-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    .action-text {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #8C5323;
+      line-height: 1.35;
+    }
+
+    .insights-footer-meta {
+      font-size: 0.75rem;
+      color: #7A8582;
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    /* Charts Row */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .chart-card {
+      background: var(--cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      min-height: 280px;
+    }
+
+    .chart-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #173824;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chart-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tables & Demand Grid */
+    .two-column-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .data-table-card {
+      background: var(--cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 8px 10px;
+      color: #486E59;
+      font-weight: 700;
+      border-bottom: 2px solid rgba(47, 143, 120, 0.2);
+    }
+
+    .data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      color: #173824;
+      font-weight: 500;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Demand Heat Map */
+    .heatmap-card {
+      background: var(--cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .heatmap-wrapper {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: 45px repeat(24, 1fr);
+      gap: 3px;
+      min-width: 600px;
+    }
+
+    .heatmap-cell {
+      height: 22px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: #ffffff;
+      transition: transform 0.1s ease;
+    }
+
+    .heatmap-cell:hover {
+      transform: scale(1.15);
+      z-index: 2;
+    }
+
+    .heatmap-day-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #486E59;
+      display: flex;
+      align-items: center;
+    }
+
+    .heatmap-hour-label {
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: #5A7565;
+      text-align: center;
+    }
+
+    .tomorrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #E8F5EE;
+      color: var(--teal-dark);
+      border: 1px solid var(--teal);
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    /* Stock Management Table */
+    .stock-card {
+      background: var(--cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .stock-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .stock-table th {
+      text-align: left;
+      padding: 8px 10px;
+      color: #486E59;
+      font-weight: 700;
+      border-bottom: 2px solid rgba(47, 143, 120, 0.2);
+    }
+
+    .stock-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      color: #173824;
+      vertical-align: middle;
+    }
+
+    .stock-unit-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    .stock-normal { background: rgba(47, 143, 120, 0.15); color: var(--teal-dark); }
+    .stock-alert { background: rgba(232, 138, 150, 0.25); color: #A83E4C; border: 1px solid var(--coral); }
+
+    .restock-form {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-restock {
+      width: 55px;
+      padding: 4px 6px;
+      border: 1px solid #D8C8B5;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .btn-restock {
+      background: var(--warm-wood);
+      color: #ffffff;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-restock:hover {
+      background: var(--warm-wood-dark);
+    }
+
+    /* Agent Activity Stream */
+    .activity-panel {
+      background: var(--cream);
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .activity-logs-box {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+    }
+
+    .activity-log-row {
+      padding: 4px 8px;
+      background: #FAF6EE;
+      border-left: 3px solid var(--teal);
+      border-radius: 4px;
+      color: #173824;
+      display: flex;
+      gap: 8px;
+    }
+
+    .activity-time {
+      color: #5A7565;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .charts-row { grid-template-columns: 1fr; }
+      .two-column-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard-container">
+
+    <!-- Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="brand-section">
+        <span class="brand-icon">🌊☕</span>
+        <div>
+          <h1 class="brand-title">John's Autonomous Café</h1>
+          <p class="brand-subtitle">Executive Owner Analytics & AI Control Center</p>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <a href="/" target="_blank" class="btn-secondary">
+          <span>☕</span> View Customer Kiosk
+        </a>
+        <button type="button" class="btn-logout" onclick="handleLogout()">Log Out</button>
+      </div>
+    </header>
+
+    <!-- Filter Bar -->
+    <section class="filter-bar">
+      <div class="period-toggles">
+        <button type="button" class="btn-period" onclick="selectPeriod('day')" id="btnPeriodDay">Day</button>
+        <button type="button" class="btn-period" onclick="selectPeriod('week')" id="btnPeriodWeek">Week</button>
+        <button type="button" class="btn-period active" onclick="selectPeriod('month')" id="btnPeriodMonth">Month</button>
+        <button type="button" class="btn-period" onclick="selectPeriod('year')" id="btnPeriodYear">Year</button>
+      </div>
+
+      <div class="date-selectors">
+        <input type="date" id="datePicker" class="date-input" onchange="handleDateChange(this.value)">
+      </div>
+
+      <div class="sample-toggle-wrapper">
+        <input type="checkbox" id="sampleToggle" class="toggle-checkbox" checked onchange="handleSampleToggle(this.checked)">
+        <label for="sampleToggle" style="font-size: 0.85rem; font-weight: 700; cursor: pointer;">Include sample data</label>
+        <span class="sample-badge" id="sampleBadge">Sample data included</span>
+      </div>
+
+      <div class="comparison-label" id="comparisonLabel">
+        Comparing selected period with previous equivalent period...
+      </div>
+    </section>
+
+    <!-- Money KPIs Grid -->
+    <section class="kpi-grid">
+      <!-- Revenue -->
+      <div class="kpi-card">
+        <span class="kpi-header">Total Revenue</span>
+        <div class="kpi-value" id="valRevenue">₹0</div>
+        <div class="kpi-change" id="changeRevenue">--</div>
+      </div>
+
+      <!-- Orders -->
+      <div class="kpi-card">
+        <span class="kpi-header">Total Orders</span>
+        <div class="kpi-value" id="valOrders">0</div>
+        <div class="kpi-change" id="changeOrders">--</div>
+      </div>
+
+      <!-- Average Order Value -->
+      <div class="kpi-card">
+        <span class="kpi-header">Average Order Value</span>
+        <div class="kpi-value" id="valAov">₹0</div>
+        <div class="kpi-change" id="changeAov">--</div>
+      </div>
+
+      <!-- Average Estimated Wait Time -->
+      <div class="kpi-card">
+        <span class="kpi-header">Avg Service Wait</span>
+        <div class="kpi-value" id="valWait">0m</div>
+        <div class="kpi-change" id="changeWait">--</div>
+      </div>
+    </section>
+
+    <!-- Phase 3: AI Executive Insights Section -->
+    <section class="insights-section">
+      <div class="insights-header">
+        <h2 class="insights-title">
+          <span>✨</span> Executive AI Insights
+        </h2>
+        <button type="button" class="btn-generate-insights" id="btnGenInsights" onclick="triggerGenerateInsights()">
+          <span>⚡</span> Generate Insights
+        </button>
+      </div>
+      <div class="insights-content" id="insightsContent">
+        <ul class="insights-bullets" id="insightsBullets">
+          <li>Click "Generate Insights" to receive high-impact AI business observations and operational actions for this period.</li>
+        </ul>
+        <div class="action-recommendation-box" id="actionBox" style="display: none;">
+          <span class="action-icon">💡</span>
+          <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: #8C5323;">Recommended Action</div>
+            <div class="action-text" id="actionText"></div>
+          </div>
+        </div>
+        <div class="insights-footer-meta" id="insightsMeta"></div>
+      </div>
+    </section>
+
+    <!-- Charts Row -->
+    <section class="charts-row">
+      <!-- Revenue Trend Line -->
+      <div class="chart-card">
+        <h3 class="chart-title">📈 Revenue Trend Line</h3>
+        <div class="chart-container">
+          <canvas id="revenueTrendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Category Split -->
+      <div class="chart-card">
+        <h3 class="chart-title">☕ Category Split</h3>
+        <div class="chart-container">
+          <canvas id="categorySplitChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Veg vs Non-Veg -->
+      <div class="chart-card">
+        <h3 class="chart-title">🥗 Veg vs Non-Veg</h3>
+        <div class="chart-container">
+          <canvas id="dietarySplitChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Rankings (Top 5 & Slowest 5) -->
+    <section class="two-column-row">
+      <!-- Top 5 Sellers -->
+      <div class="data-table-card">
+        <h3 class="chart-title">🏆 Top 5 Best Sellers</h3>
+        <table class="data-table" id="topSellersTable">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Units Sold</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Slowest 5 Sellers -->
+      <div class="data-table-card">
+        <h3 class="chart-title">🐢 Slowest 5 Items</h3>
+        <table class="data-table" id="slowestSellersTable">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Units Sold</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Demand Heat Map & Forecast -->
+    <section class="heatmap-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <h3 class="chart-title">🔥 Busiest Hours & Days Heat Map</h3>
+        <div class="tomorrow-badge" id="tomorrowForecastBadge">
+          <span>🔮</span> Tomorrow's Forecast: calculating...
+        </div>
+      </div>
+      <div class="heatmap-wrapper">
+        <div class="heatmap-grid" id="heatmapGrid"></div>
+      </div>
+    </section>
+
+    <!-- Live Stock Management & Restocks -->
+    <section class="stock-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
+        <h3 class="chart-title">📦 Live Inventory & Restock Manager</h3>
+        <span id="lowStockWarningBadge" style="font-size: 0.8rem; font-weight: 700; color: #A83E4C;"></span>
+      </div>
+      <div style="overflow-x: auto;">
+        <table class="stock-table" id="stockTable">
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Live Units</th>
+              <th>Times Sold Out</th>
+              <th>Restock Action</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Service Channel & Agent Activity Row -->
+    <section class="two-column-row">
+      <!-- Ordering Channels (Voice vs Tap) -->
+      <div class="data-table-card">
+        <h3 class="chart-title">🎙️ Ordering Channels (Voice vs Tap)</h3>
+        <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px;">
+              <span>🎙️ Voice Orders</span>
+              <span id="voiceChannelStats">0 (0%)</span>
+            </div>
+            <div style="height: 10px; background: #E9E1D2; border-radius: 6px; overflow: hidden;">
+              <div id="voiceProgressBar" style="height: 100%; width: 40%; background: var(--teal);"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; margin-bottom: 4px;">
+              <span>📱 Tap Screen Orders</span>
+              <span id="tapChannelStats">0 (0%)</span>
+            </div>
+            <div style="height: 10px; background: #E9E1D2; border-radius: 6px; overflow: hidden;">
+              <div id="tapProgressBar" style="height: 100%; width: 60%; background: var(--warm-wood);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent Activity Handover Stream -->
+      <div class="activity-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h3 class="chart-title">🤖 Agent Handover Stream</h3>
+          <button type="button" class="btn-secondary" style="padding: 3px 8px; font-size: 0.72rem;" onclick="fetchAgentActivity()">Refresh</button>
+        </div>
+        <div class="activity-logs-box" id="activityLogsBox">
+          <div class="activity-log-row">
+            <span class="activity-time">--:--:--</span>
+            <span>Loading agent activity handovers...</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Dashboard JavaScript Logic -->
+  <script>
+    let currentPeriod = 'month';
+    let currentDate = new Date().toISOString().split('T')[0];
+    let includeSample = true;
+
+    let revenueChartInstance = null;
+    let categoryChartInstance = null;
+    let dietaryChartInstance = null;
+
+    // Initialize Date Picker with today
+    document.getElementById('datePicker').value = currentDate;
+
+    // Period Selection
+    function selectPeriod(period) {
+      currentPeriod = period;
+      document.querySelectorAll('.btn-period').forEach(btn => btn.classList.remove('active'));
+      const activeBtn = document.getElementById(`btnPeriod${period.charAt(0).toUpperCase() + period.slice(1)}`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      loadDashboardData();
+    }
+
+    function handleDateChange(val) {
+      if (val) {
+        currentDate = val;
+        loadDashboardData();
+      }
+    }
+
+    function handleSampleToggle(checked) {
+      includeSample = checked;
+      const badge = document.getElementById('sampleBadge');
+      if (checked) {
+        badge.style.display = 'inline-block';
+        badge.textContent = 'Sample data included';
+      } else {
+        badge.style.display = 'none';
+      }
+      loadDashboardData();
+    }
+
+    // Format Helpers
+    function formatCurrency(num) {
+      return '₹' + Number(num || 0).toLocaleString('en-IN');
+    }
+
+    function renderChangeBadge(changeObj, suffix = '') {
+      const dir = changeObj.direction;
+      const arrow = dir === 'up' ? '▲' : (dir === 'down' ? '▼' : '–');
+      const cls = dir === 'up' ? 'change-up' : (dir === 'down' ? 'change-down' : 'change-flat');
+      return `<span class="${cls}">${arrow} ${changeObj.percent}%${suffix}</span>`;
+    }
+
+    // Main Data Loader
+    async function loadDashboardData() {
+      try {
+        const url = `/api/owner/metrics?period=${currentPeriod}&date=${currentDate}&includeSample=${includeSample}`;
+        const res = await fetch(url);
+
+        if (res.status === 401) {
+          window.location.href = '/owner/login';
+          return;
+        }
+
+        const data = await res.json();
+        if (!data.success) {
+          console.error('Failed to load metrics:', data.error);
+          return;
+        }
+
+        renderDashboard(data.metrics);
+      } catch (err) {
+        console.error('Error fetching dashboard metrics:', err);
+      }
+    }
+
+    // Render Dashboard UI
+    function renderDashboard(metrics) {
+      // Comparison label
+      document.getElementById('comparisonLabel').textContent = 
+        `Showing ${metrics.meta.currentRange.label} (compared with previous: ${metrics.meta.previousRange.label})`;
+
+      // 1. Money KPIs
+      document.getElementById('valRevenue').textContent = formatCurrency(metrics.money.revenue);
+      document.getElementById('changeRevenue').innerHTML = renderChangeBadge(metrics.money.revenueChange, ' vs prior');
+
+      document.getElementById('valOrders').textContent = metrics.money.orderCount.toLocaleString('en-IN');
+      document.getElementById('changeOrders').innerHTML = renderChangeBadge(metrics.money.orderCountChange, ' vs prior');
+
+      document.getElementById('valAov').textContent = formatCurrency(metrics.money.aov);
+      document.getElementById('changeAov').innerHTML = renderChangeBadge(metrics.money.aovChange, ' vs prior');
+
+      document.getElementById('valWait').textContent = `${metrics.service.avgWaitMinutes} min`;
+      document.getElementById('changeWait').innerHTML = renderChangeBadge(metrics.service.waitChange, ' vs prior');
+
+      // 2. Trend Line Chart
+      renderRevenueTrendChart(metrics.money.trendLine);
+
+      // 3. Category & Dietary Charts
+      renderCategoryChart(metrics.products.categorySplit);
+      renderDietaryChart(metrics.products.dietarySplit);
+
+      // 4. Product Tables
+      renderProductTables(metrics.products.topSellers, metrics.products.slowestSellers);
+
+      // 5. Demand Heat Map & Forecast
+      renderHeatMap(metrics.demand.heatmap, metrics.demand.dayNames);
+      document.getElementById('tomorrowForecastBadge').innerHTML = 
+        `🔮 Tomorrow (${metrics.demand.expectedTomorrow.dayName}): ~${metrics.demand.expectedTomorrow.estimatedOrders} orders expected`;
+
+      // 6. Live Stock Table
+      renderStockTable(metrics.stock.items, metrics.stock.lowStockCount);
+
+      // 7. Channels Breakdown
+      document.getElementById('voiceChannelStats').textContent = 
+        `${metrics.service.channels.voiceCount} (${metrics.service.channels.voicePercent}%)`;
+      document.getElementById('voiceProgressBar').style.width = `${metrics.service.channels.voicePercent}%`;
+
+      document.getElementById('tapChannelStats').textContent = 
+        `${metrics.service.channels.tapCount} (${metrics.service.channels.tapPercent}%)`;
+      document.getElementById('tapProgressBar').style.width = `${metrics.service.channels.tapPercent}%`;
+    }
+
+    // Chart.js: Revenue Trend Line
+    function renderRevenueTrendChart(trendLine) {
+      const ctx = document.getElementById('revenueTrendChart').getContext('2d');
+      if (revenueChartInstance) revenueChartInstance.destroy();
+
+      revenueChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: trendLine.labels,
+          datasets: [{
+            label: 'Revenue (₹)',
+            data: trendLine.data,
+            borderColor: '#2F8F78',
+            backgroundColor: 'rgba(47, 143, 120, 0.12)',
+            borderWidth: 2.5,
+            fill: true,
+            tension: 0.35,
+            pointRadius: trendLine.labels.length > 20 ? 0 : 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: { callback: val => '₹' + val }
+            }
+          }
+        }
+      });
+    }
+
+    // Chart.js: Category Split
+    function renderCategoryChart(categorySplit) {
+      const ctx = document.getElementById('categorySplitChart').getContext('2d');
+      if (categoryChartInstance) categoryChartInstance.destroy();
+
+      categoryChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(categorySplit),
+          datasets: [{
+            data: Object.values(categorySplit),
+            backgroundColor: ['#2F8F78', '#38BDF8', '#E88A96', '#F3C9A0', '#B9773F']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }
+        }
+      });
+    }
+
+    // Chart.js: Dietary Split
+    function renderDietaryChart(dietarySplit) {
+      const ctx = document.getElementById('dietarySplitChart').getContext('2d');
+      if (dietaryChartInstance) dietaryChartInstance.destroy();
+
+      dietaryChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Vegetarian', 'Non-Vegetarian'],
+          datasets: [{
+            data: [dietarySplit.veg, dietarySplit.nonVeg],
+            backgroundColor: ['#2F8F78', '#E88A96']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } }
+        }
+      });
+    }
+
+    // Product Tables
+    function renderProductTables(topSellers, slowestSellers) {
+      const topTbody = document.querySelector('#topSellersTable tbody');
+      topTbody.innerHTML = topSellers.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td>${p.unitsSold.toLocaleString()} units</td>
+          <td>${formatCurrency(p.revenue)}</td>
+        </tr>
+      `).join('');
+
+      const slowTbody = document.querySelector('#slowestSellersTable tbody');
+      slowTbody.innerHTML = slowestSellers.map(p => `
+        <tr>
+          <td><strong>${p.name}</strong></td>
+          <td>${p.category}</td>
+          <td>${p.unitsSold.toLocaleString()} units</td>
+          <td>${formatCurrency(p.revenue)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // Demand Heat Map
+    function renderHeatMap(heatmap, dayNames) {
+      const grid = document.getElementById('heatmapGrid');
+      grid.innerHTML = '';
+
+      // Header row with hours 0-23
+      const emptyCorner = document.createElement('div');
+      grid.appendChild(emptyCorner);
+
+      for (let h = 0; h < 24; h++) {
+        const hLabel = document.createElement('div');
+        hLabel.className = 'heatmap-hour-label';
+        hLabel.textContent = h;
+        grid.appendChild(hLabel);
+      }
+
+      // Find max cell value for color scaling
+      let maxVal = 1;
+      heatmap.forEach(row => row.forEach(val => { if (val > maxVal) maxVal = val; }));
+
+      // Rows for Sunday - Saturday
+      dayNames.forEach((dayName, dIndex) => {
+        const dLabel = document.createElement('div');
+        dLabel.className = 'heatmap-day-label';
+        dLabel.textContent = dayName;
+        grid.appendChild(dLabel);
+
+        for (let h = 0; h < 24; h++) {
+          const val = heatmap[dIndex][h];
+          const intensity = Math.min(1, val / maxVal);
+
+          const cell = document.createElement('div');
+          cell.className = 'heatmap-cell';
+          cell.title = `${dayName} at ${h}:00 - ${val} orders`;
+
+          // Color scale: pale cream -> teal -> deep forest green
+          if (val === 0) {
+            cell.style.backgroundColor = '#EFE9DC';
+            cell.style.color = '#7A8582';
+          } else {
+            const alpha = 0.2 + (intensity * 0.8);
+            cell.style.backgroundColor = `rgba(47, 143, 120, ${alpha.toFixed(2)})`;
+            cell.textContent = val > 0 ? val : '';
+          }
+
+          grid.appendChild(cell);
+        }
+      });
+    }
+
+    // Stock Table & Restock Action
+    function renderStockTable(items, lowCount) {
+      const warningBadge = document.getElementById('lowStockWarningBadge');
+      if (lowCount > 0) {
+        warningBadge.textContent = `⚠️ ${lowCount} item(s) on low-stock alert!`;
+      } else {
+        warningBadge.textContent = `✓ All items adequately stocked`;
+      }
+
+      const tbody = document.querySelector('#stockTable tbody');
+      tbody.innerHTML = items.map(i => `
+        <tr>
+          <td><strong>${i.name}</strong></td>
+          <td>${i.category}</td>
+          <td>
+            <span class="stock-unit-badge ${i.isLow ? 'stock-alert' : 'stock-normal'}">
+              ${i.currentUnits} units ${i.isLow ? '⚠️ Low' : ''}
+            </span>
+          </td>
+          <td>${i.soldOutCount} time(s)</td>
+          <td>
+            <div class="restock-form">
+              <input type="number" id="restock_${i.id}" class="input-restock" min="1" max="50" value="10">
+              <button type="button" class="btn-restock" onclick="handleRestockItem('${i.id}')">Restock</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function handleRestockItem(itemId) {
+      const input = document.getElementById(`restock_${itemId}`);
+      const qty = parseInt(input.value, 10) || 10;
+
+      try {
+        const res = await fetch('/api/owner/restock', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId, quantity: qty })
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadDashboardData();
+          fetchAgentActivity();
+        }
+      } catch (err) {
+        alert('Could not restock item.');
+      }
+    }
+
+    // Phase 3: Trigger AI Insights
+    async function triggerGenerateInsights() {
+      const btn = document.getElementById('btnGenInsights');
+      btn.disabled = true;
+      btn.innerHTML = `<span>⏳</span> Analyzing...`;
+
+      try {
+        const res = await fetch(`/api/owner/insights?period=${currentPeriod}&date=${currentDate}&includeSample=${includeSample}`);
+        const data = await res.json();
+
+        if (data.success && data.insights) {
+          const bullets = document.getElementById('insightsBullets');
+          bullets.innerHTML = data.insights.observations.map(o => `<li>${o}</li>`).join('');
+
+          if (data.insights.suggestedAction) {
+            document.getElementById('actionText').textContent = data.insights.suggestedAction;
+            document.getElementById('actionBox').style.display = 'flex';
+          }
+
+          const meta = document.getElementById('insightsMeta');
+          meta.textContent = data.insights.cached 
+            ? `(Cached at ${data.insights.cachedAt} - valid for 1 hour)` 
+            : `(Generated live by Insights Agent • source: ${data.insights.source})`;
+
+          fetchAgentActivity();
+        }
+      } catch (err) {
+        console.error('Insights error:', err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<span>⚡</span> Generate Insights`;
+      }
+    }
+
+    // Fetch Agent Activity Handover Stream
+    async function fetchAgentActivity() {
+      try {
+        const res = await fetch('/api/owner/activity');
+        const data = await res.json();
+        if (data.success && data.logs) {
+          const container = document.getElementById('activityLogsBox');
+          container.innerHTML = data.logs.map(log => `
+            <div class="activity-log-row">
+              <span class="activity-time">${log.timestamp}</span>
+              <span>${log.message}</span>
+            </div>
+          `).join('');
+        }
+      } catch (e) {}
+    }
+
+    // Logout
+    async function handleLogout() {
+      await fetch('/api/owner/logout', { method: 'POST' });
+      window.location.href = '/owner/login';
+    }
+
+    // Initial load
+    loadDashboardData();
+    fetchAgentActivity();
+    setInterval(fetchAgentActivity, 15000); // Polling activity stream every 15s
+  </script>
+</body>
+</html>

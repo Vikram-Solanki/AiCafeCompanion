@@ -1,0 +1,106 @@
+{
+  "puns": [
+    "Words cannot espresso how much you bean to us!",
+    "Better latte than never!",
+    "We've bean thinking about you all day!",
+    "Everything I brew, I brew for you.",
+    "Stay grounded and keep brewing!",
+    "It's mocha better when you're here!",
+    "You're brew-tiful just the way you are.",
+    "Don't worry, be frappe!",
+    "Take life one sip at a time.",
+    "I've got a whole latte love for good coffee.",
+    "Sip happens, but coffee helps!",
+    "You mocha me so happy!",
+    "Java nice day ahead!",
+    "We're the perfect blend!",
+    "Where have you bean all my life?",
+    "Keep your head high and your coffee strong.",
+    "Espresso yourself freely today!",
+    "Cold brew, warm hearts.",
+    "Decaf? No, that's depresso!",
+    "Bottomless mugs and boundless joy.",
+    "Sending you a tall cup of positive vibes!",
+    "Life happens, coffee helps.",
+    "May your coffee kick in before reality does!",
+    "You're steaming hot and freshly brewed!",
+    "A yawn is a silent scream for coffee!"
+  ],
+  "riddles": [
+    {
+      "id": 1,
+      "question": "I can be hot, I can be cold, I can be sweet, and I wake up the bold. What am I?",
+      "answer": "Coffee!"
+    },
+    {
+      "id": 2,
+      "question": "I have leaves but I'm not a tree, add hot water and you drink me. What am I?",
+      "answer": "Chai (tea)!"
+    },
+    {
+      "id": 3,
+      "question": "I'm round, flat, and golden brown, flipped in a pan without a frown. What am I?",
+      "answer": "A pancake!"
+    },
+    {
+      "id": 4,
+      "question": "I'm pressed between two slices of bread, toasted golden till you're happily fed. What am I?",
+      "answer": "A sandwich!"
+    },
+    {
+      "id": 5,
+      "question": "I wear a creamy white froth hat, sitting on a dark espresso mat. What am I?",
+      "answer": "A cappuccino!"
+    },
+    {
+      "id": 6,
+      "question": "Brewed with ginger, cardamom and clove, simmered with milk over a stove. What am I?",
+      "answer": "Masala Chai Latte!"
+    },
+    {
+      "id": 7,
+      "question": "Steeped in cold water for twelve hours or more, smooth and bold to the very core. What am I?",
+      "answer": "Classic Cold Brew!"
+    },
+    {
+      "id": 8,
+      "question": "What kind of coffee gets caught in an ocean current?",
+      "answer": "A sea-salted caramel latte!"
+    },
+    {
+      "id": 9,
+      "question": "I have beans but no soil, and give energy when water comes to a boil. What am I?",
+      "answer": "Coffee beans!"
+    },
+    {
+      "id": 10,
+      "question": "Crisp and garlicky with melted cheese, toasted to perfection with ease. What am I?",
+      "answer": "Chilli Cheese Garlic Toast!"
+    },
+    {
+      "id": 11,
+      "question": "Yellow and tangy, ice cold and sweet, the most refreshing underwater treat. What am I?",
+      "answer": "Classic Lemonade!"
+    },
+    {
+      "id": 12,
+      "question": "Why did the coffee file a police report?",
+      "answer": "Because it got mugged!"
+    },
+    {
+      "id": 13,
+      "question": "What is an underwater barista's favorite tool?",
+      "answer": "A French press-tige diver!"
+    },
+    {
+      "id": 14,
+      "question": "Espresso poured with hot water high, bold and dark under the sea sky. What am I?",
+      "answer": "An Americano!"
+    },
+    {
+      "id": 15,
+      "question": "Spiced cottage cheese grilled inside bread, a warm Indian café delight instead. What am I?",
+      "answer": "Paneer Tikka Sandwich!"
+    }
+  ]
+}

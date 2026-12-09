@@ -1,0 +1,2572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Brew Room</title>
+
+  <!-- =========================================================
+       SECTION 1: UNDERWATER PALETTE & KIOSK ARCHITECTURE
+       ========================================================= -->
+  <style>
+    /* =========================================================
+       SECTION 1: WARM ARTISAN CAFÉ PALETTE & ARCHITECTURE
+       ========================================================= */
+    :root {
+      --bg-cream: #FAF7F2;
+      --bg-surface: #FFFFFF;
+      --espresso-dark: #24140B;
+      --espresso-mid: #3E2416;
+      --espresso-muted: #786659;
+      --golden-crema: #D4A373;
+      --warm-amber: #C68B45;
+      --warm-caramel: #8C5323;
+      --teal: #2F8F78;
+      --teal-dark: #195849;
+      --border-warm: rgba(226, 214, 202, 0.75);
+      --border-subtle: rgba(220, 205, 190, 0.5);
+      --card-shadow: 0 6px 18px rgba(45, 24, 16, 0.05);
+      --card-shadow-hover: 0 14px 30px rgba(45, 24, 16, 0.1);
+      --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Main Page Background: Deep Espresso — rich dark roast gradient */
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a0a00 0%, #3b1f0d 40%, #5c2e12 70%, #2a1005 100%);
+      background-attachment: fixed;
+      color: var(--espresso-dark);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      padding: 24px 14px 60px;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Modern Matte-Black & Brass Pendant Lamps */
+    .pendant-rig {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 900px;
+      height: 90px;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .pendant-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+    }
+
+    .pendant-1 { animation: pendantSway 7s ease-in-out infinite; }
+    .pendant-2 { animation: pendantSway 8s ease-in-out infinite -2.5s; }
+    .pendant-3 { animation: pendantSway 6.5s ease-in-out infinite -4s; }
+
+    @keyframes pendantSway {
+      0%, 100% { transform: rotate(0.8deg); }
+      50% { transform: rotate(-0.8deg); }
+    }
+
+    .pendant-cord {
+      width: 2px;
+      height: 48px;
+      background: #2D1A12;
+    }
+
+    .pendant-shade {
+      width: 44px;
+      height: 20px;
+      background: #24140B;
+      border-radius: 20px 20px 4px 4px;
+      border: 1px solid #C89658;
+      position: relative;
+    }
+
+    .pendant-glow {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 90px;
+      background: radial-gradient(ellipse at 50% 0%, rgba(255, 230, 180, 0.35) 0%, transparent 70%);
+      pointer-events: none;
+      filter: blur(8px);
+    }
+
+    /* Grand Kiosk Arch Window */
+    .arch-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      z-index: 10;
+    }
+
+    .arch-window {
+      position: relative;
+      width: 100%;
+      max-width: 1180px;
+      background: #FFFFFF;
+      border-radius: 28px;
+      box-shadow: 0 16px 48px rgba(45, 24, 16, 0.07);
+      border: 1.5px solid rgba(226, 214, 202, 0.8);
+      padding: 34px 28px 48px;
+      overflow: hidden;
+    }
+
+    /* Ambient Warm Shimmer */
+    .water-caustics {
+      display: none;
+    }
+    .bubbles-container {
+      display: none;
+    }
+    .seaweed-cluster {
+      display: none;
+    }
+    .fish-school-wrapper {
+      display: none;
+    }
+    .mascot {
+      display: none;
+    }
+
+    /* =========================================================
+       SECTION 2: JOHN'S HERO FIGURE & GOLDEN CREMA ORB
+       ========================================================= */
+    .john-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 22px;
+      position: relative;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .john-figure {
+      position: relative;
+      width: 200px;
+      height: 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      transition: transform 0.5s var(--spring-ease);
+      will-change: transform;
+    }
+
+    .john-figure.state-listening {
+      transform: translateY(-5px) scale(1.02);
+    }
+
+    /* Pearl / Golden Head Orb Wrapper */
+    .pearl-head {
+      position: absolute;
+      top: 10px;
+      width: 120px;
+      height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    /* Ambient Warm Aura */
+    .pearl-aura {
+      position: absolute;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 163, 115, 0.5) 0%, rgba(198, 139, 69, 0.3) 45%, rgba(140, 83, 35, 0.15) 70%, transparent 85%);
+      filter: blur(20px);
+      pointer-events: none;
+      transition: transform 0.5s var(--spring-ease), opacity 0.5s ease;
+      will-change: transform, opacity;
+    }
+
+    /* Acoustic Ripples when Listening */
+    .pearl-ripple {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid rgba(201, 154, 69, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
+      will-change: transform, opacity;
+    }
+
+    /* Core Orb Body */
+    .pearl-core {
+      position: relative;
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      overflow: hidden;
+      filter: blur(9px) contrast(1.2);
+      background: #FFFFFF;
+      box-shadow: 0 0 25px rgba(255, 235, 205, 0.8), inset 0 0 16px rgba(212, 163, 115, 0.5);
+      transition: transform 0.5s var(--spring-ease), filter 0.5s var(--spring-ease);
+      will-change: transform, filter;
+    }
+
+    .pearl-sheen {
+      position: absolute;
+      width: 106px;
+      height: 106px;
+      border-radius: 50%;
+      box-shadow: inset 0 2px 14px rgba(255, 255, 255, 0.9), 0 4px 16px rgba(140, 83, 35, 0.2);
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      pointer-events: none;
+      z-index: 3;
+      transition: all 0.5s var(--spring-ease);
+    }
+
+    /* Golden Crema Blobs Inside Orb */
+    .pearl-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(5px);
+      mix-blend-mode: multiply;
+      will-change: transform;
+    }
+
+    .blob-gold {
+      background: #D4A373;
+      top: -10px;
+      left: -10px;
+      width: 75px;
+      height: 75px;
+    }
+    .blob-crema {
+      background: #EED7B8;
+      bottom: -10px;
+      right: -10px;
+      width: 85px;
+      height: 85px;
+    }
+    .blob-amber {
+      background: #C68B45;
+      top: 15px;
+      right: -15px;
+      width: 70px;
+      height: 70px;
+    }
+    .blob-vanilla {
+      background: #FFFDF8;
+      bottom: 10px;
+      left: 10px;
+      width: 65px;
+      height: 65px;
+    }
+
+    /* Barista Silhouette SVG */
+    .john-silhouette-svg {
+      width: 180px;
+      height: 80px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Dynamic Orb Animations */
+    @keyframes pearlIdleBreath {
+      0%, 100% { transform: scale(1); filter: blur(9px) contrast(1.15); }
+      50% { transform: scale(1.03); filter: blur(10px) contrast(1.22); }
+    }
+
+    @keyframes blobSwirlSlow {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    @keyframes blobSwirlFast {
+      0% { transform: rotate(0deg) scale(1.02); }
+      100% { transform: rotate(360deg) scale(1.02); }
+    }
+
+    @keyframes waterRipplePulse {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+
+    @keyframes pearlSpeakingPulse {
+      0%, 100% { transform: scale(1.02); }
+      50% { transform: scale(1.08); }
+    }
+
+    .john-figure.state-idle .pearl-core { animation: pearlIdleBreath 10s ease-in-out infinite; }
+    .john-figure.state-idle .pearl-blob { animation: blobSwirlSlow 12s ease-in-out infinite; }
+
+    .john-figure.state-listening .pearl-core { animation: pearlIdleBreath 3s linear infinite; }
+    .john-figure.state-listening .pearl-sheen { transform: scale(1.06); border-color: var(--warm-amber); }
+    .john-figure.state-listening .pearl-aura { transform: scale(1.18); opacity: 0.95; }
+    .john-figure.state-listening .pearl-blob { animation: blobSwirlFast 3s linear infinite; }
+    .john-figure.state-listening .pearl-ripple:nth-child(1) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+    .john-figure.state-listening .pearl-ripple:nth-child(2) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite 0.6s; }
+    .john-figure.state-listening .pearl-ripple:nth-child(3) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite 1.2s; }
+
+    .john-figure.state-thinking .pearl-core { filter: blur(8px) contrast(1.3); }
+    .john-figure.state-thinking .pearl-blob { animation: blobSwirlFast 1.4s linear infinite; }
+
+    .john-figure.state-speaking .pearl-core { animation: pearlSpeakingPulse 1.2s ease-in-out infinite; }
+    .john-figure.state-speaking .pearl-aura { transform: scale(1.22); opacity: 1; }
+
+    /* Identity Name */
+    .hero-title {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--espresso-dark);
+      margin-top: 8px;
+      letter-spacing: -0.5px;
+    }
+
+    /* Wake Phrase Single Calm Pill Line */
+    .wake-prompt-line {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--espresso-muted);
+      margin-top: 6px;
+      background: #F4ECE3;
+      border: 1px solid #E5D7C7;
+      padding: 6px 18px;
+      border-radius: 20px;
+      display: inline-block;
+      box-shadow: 0 2px 8px rgba(45, 24, 16, 0.04);
+      transition: all 0.3s var(--spring-ease);
+    }
+
+    .wake-prompt-line.active {
+      background: var(--espresso-dark);
+      color: #FFFFFF;
+      border-color: var(--espresso-dark);
+      box-shadow: 0 4px 14px rgba(45, 26, 18, 0.25);
+    }
+
+    /* =========================================================
+       SECTION 3: COMPACT ORDER BOARD (PREPARING & READY)
+       ========================================================= */
+    .order-board-section {
+      width: 100%;
+      max-width: 800px;
+      margin: 10px auto 26px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .order-panel {
+      background: #FAF6F0;
+      border: 1px solid rgba(220, 205, 190, 0.75);
+      border-radius: 16px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 12px rgba(45, 24, 16, 0.03);
+      display: flex;
+      flex-direction: column;
+      min-height: 100px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px dashed rgba(140, 83, 35, 0.2);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--espresso-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+
+    .panel-count {
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: #F0E6D8;
+      color: var(--espresso-dark);
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    .orders-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-content: flex-start;
+      flex: 1;
+    }
+
+    .orders-empty-state {
+      font-size: 0.78rem;
+      color: var(--espresso-muted);
+      font-style: italic;
+      margin: auto;
+    }
+
+    .order-ticket {
+      font-size: 1.02rem;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(45, 24, 16, 0.08);
+      animation: ticketPop 0.35s var(--spring-ease) backwards;
+    }
+
+    @keyframes ticketPop {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .ticket-preparing {
+      background: #FFFFFF;
+      color: #8C5323;
+      border: 1.5px solid #D4A373;
+    }
+
+    .ticket-ready {
+      background: #2F8F78;
+      color: #FFFFFF;
+      border: 1.5px solid #2F8F78;
+      box-shadow: 0 4px 12px rgba(47, 143, 120, 0.3);
+      animation: ticketPop 0.35s var(--spring-ease) backwards, readyPulse 2.5s ease-in-out infinite;
+    }
+
+    @keyframes readyPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    /* Dietary Veg / Non-Veg Indicator Dot */
+    .diet-badge {
+      width: 14px;
+      height: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+    }
+
+    .diet-badge.veg {
+      border: 1.5px solid #2F8F78;
+    }
+    .diet-badge.veg::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background-color: #2F8F78;
+      border-radius: 50%;
+    }
+
+    .diet-badge.non-veg {
+      border: 1.5px solid #E88A96;
+    }
+    .diet-badge.non-veg::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 3.5px solid transparent;
+      border-right: 3.5px solid transparent;
+      border-bottom: 6px solid #E88A96;
+    }
+
+    /* =========================================================
+       SECTION 4: NORMAL SIZED KIOSK CARDS & SMOOTH MOTION DESIGN
+       ========================================================= */
+    .menu-section {
+      width: 100%;
+      margin: 0 auto;
+      padding: 6px 4px 40px;
+      transition: opacity 0.4s var(--spring-ease), transform 0.4s var(--spring-ease);
+    }
+
+    .menu-section.stage-hidden {
+      display: none !important;
+      opacity: 0;
+      transform: translateY(-20px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .fulfillment-section {
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 6px 4px 40px;
+      transition: opacity 0.45s var(--spring-ease), transform 0.45s var(--spring-ease);
+    }
+
+    .fulfillment-section.stage-active {
+      display: block !important;
+      animation: stageSlideUp 0.45s var(--spring-ease) forwards;
+    }
+
+    @keyframes stageSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Category Section */
+    .cafe-category-block {
+      margin-bottom: 38px;
+      position: relative;
+    }
+
+    .cafe-category-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .cafe-category-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--espresso-dark);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin: 0;
+      display: inline-block;
+      position: relative;
+    }
+
+    .carousel-outer-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .carousel-nav-btn {
+      position: absolute;
+      top: 48%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #ECE5DC;
+      border: 1px solid rgba(220, 210, 200, 0.6);
+      color: #6E5C50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 8;
+      box-shadow: 0 4px 12px rgba(45, 26, 18, 0.08);
+      transition: all 0.22s var(--spring-ease);
+      font-size: 1.15rem;
+      user-select: none;
+    }
+
+    .carousel-nav-btn:hover {
+      background: var(--espresso-dark);
+      color: #FFFFFF;
+      transform: translateY(-50%) scale(1.1);
+      box-shadow: 0 6px 16px rgba(45, 26, 18, 0.22);
+    }
+
+    .carousel-nav-btn:active {
+      transform: translateY(-50%) scale(0.95);
+    }
+
+    .carousel-nav-btn.prev-btn {
+      left: -16px;
+    }
+
+    .carousel-nav-btn.next-btn {
+      right: -16px;
+    }
+
+    .carousel-track {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 10px 4px 18px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      width: 100%;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Product Card - Normal Sleek Kiosk Proportion */
+    .artisan-card {
+      flex: 0 0 216px;
+      min-width: 216px;
+      max-width: 216px;
+      scroll-snap-align: start;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(45, 24, 16, 0.05);
+      border: 1px solid rgba(226, 216, 206, 0.7);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: transform 0.32s var(--spring-ease), box-shadow 0.32s ease;
+      user-select: none;
+    }
+
+    .artisan-card:hover {
+      transform: translateY(-5px) scale(1.015);
+      box-shadow: 0 14px 30px rgba(45, 24, 16, 0.1);
+    }
+
+    /* Card Image Box - Normal Kiosk Proportion */
+    .card-media-box {
+      width: 100%;
+      height: 124px;
+      position: relative;
+      overflow: hidden;
+      background: #EAE1D7;
+    }
+
+    .card-media-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s var(--spring-ease);
+    }
+
+    .artisan-card:hover .card-media-img {
+      transform: scale(1.05);
+    }
+
+    .card-heart-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(4px);
+      border: none;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      transition: transform 0.2s var(--spring-ease), background 0.2s, color 0.2s;
+      z-index: 2;
+    }
+
+    .card-heart-btn:hover {
+      transform: scale(1.15);
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .card-heart-btn.favorited {
+      color: #FF4757;
+      background: rgba(255, 255, 255, 0.95);
+      transform: scale(1.1);
+    }
+
+    .card-diet-dot {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 2.5px;
+      border-radius: 4px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+    /* Card Content */
+    .card-content-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-title-text {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #24140B;
+      margin: 0 0 3px 0;
+      letter-spacing: -0.15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-desc-text {
+      font-size: 0.71rem;
+      color: #7B6E66;
+      line-height: 1.32;
+      margin: 0 0 7px 0;
+      min-height: 28px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Health Enthusiast Macros */
+    .health-macros-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+      padding: 4px 6px;
+      background: #F8F4EE;
+      border-radius: 6px;
+      border: 1px solid rgba(220, 210, 200, 0.5);
+    }
+
+    .macro-chip {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: #4A3A31;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .macro-divider {
+      color: #C8BEB5;
+      font-size: 0.65rem;
+    }
+
+    .health-tag-chip {
+      font-size: 0.63rem;
+      font-weight: 700;
+      color: #2F8F78;
+      background: rgba(47, 143, 120, 0.12);
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      margin-left: auto;
+    }
+
+    /* Bottom Row */
+    .card-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #F0E9E2;
+    }
+
+    .card-price-value {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #24140B;
+    }
+
+    .card-order-btn {
+      background: #2D1A12;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s var(--spring-ease);
+    }
+
+    .card-order-btn:hover {
+      background: #472617;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(45, 26, 18, 0.22);
+    }
+
+    .card-order-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Order Summary Card inside Fulfillment Screen */
+    .order-summary-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: 0 10px 30px rgba(45, 26, 18, 0.07);
+      border: 1px solid rgba(226, 216, 206, 0.75);
+      margin-bottom: 20px;
+      animation: summaryCardPop 0.45s var(--spring-ease) backwards;
+    }
+
+    @keyframes summaryCardPop {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInOverlay {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    @keyframes slideUpCard {
+      from { opacity: 0; transform: translateY(40px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .summary-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F0EAE2;
+    }
+
+    .summary-eyebrow {
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      color: #8C5323;
+      text-transform: uppercase;
+    }
+
+    .summary-id-badge {
+      background: #F7F3ED;
+      color: #2D1A12;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #E5DCD2;
+    }
+
+    .summary-items-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 0;
+      border-bottom: 1px solid #F0EAE2;
+    }
+
+    .summary-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .summary-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-item-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .summary-item-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .summary-item-name {
+      font-weight: 700;
+      color: #2D1A12;
+      font-size: 0.94rem;
+    }
+
+    .summary-item-qty {
+      font-size: 0.76rem;
+      color: #7B6E66;
+    }
+
+    .summary-item-price {
+      font-weight: 800;
+      color: #2D1A12;
+      font-size: 1rem;
+    }
+
+    .summary-total-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #2D1A12;
+    }
+
+    .summary-total-val {
+      color: #2D1A12;
+      font-size: 1.25rem;
+    }
+
+    /* Post-Order Crafting Kitchen View */
+    .fulfillment-header-card {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .fulfillment-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #F4ECE3;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #2D1A12;
+      margin-bottom: 8px;
+    }
+
+    .status-pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #2F8F78;
+      border-radius: 50%;
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    .fulfillment-tag {
+      color: #8C5323;
+    }
+
+    .fulfillment-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #2D1A12;
+      margin: 4px 0 6px 0;
+    }
+
+    .fulfillment-timer-chip {
+      display: inline-block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #6E5848;
+      background: #FFFFFF;
+      border: 1px solid #E5DCD2;
+      padding: 5px 14px;
+      border-radius: 12px;
+      margin-top: 6px;
+    }
+
+    .kitchen-stage {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .craft-station {
+      background: #FAF6F0;
+      border: 1px solid rgba(220, 205, 190, 0.7);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 260px;
+    }
+
+    .station-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #8C5323;
+      margin-bottom: 8px;
+    }
+
+    .station-visual {
+      width: 140px;
+      height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .station-visual svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .station-caption {
+      font-size: 0.74rem;
+      color: #7B6E66;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .fulfillment-pun-card {
+      background: #FFFFFF;
+      border-radius: 14px;
+      border: 1px solid #E5DCD2;
+      padding: 14px 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .pun-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #8C5323;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .pun-quote {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #2D1A12;
+      font-style: italic;
+    }
+
+    .fulfillment-actions {
+      text-align: center;
+    }
+
+    .order-more-btn {
+      background: #2D1A12;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 22px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s var(--spring-ease);
+    }
+
+    .order-more-btn:hover {
+      background: #472617;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(45, 26, 18, 0.25);
+    }
+
+    /* Calm Privacy Note near bottom of kiosk */
+    .kiosk-privacy-line {
+      text-align: center;
+      margin: 30px auto 10px;
+      padding: 0 16px;
+      max-width: 640px;
+    }
+    .kiosk-privacy-line p {
+      font-size: 0.84rem;
+      color: rgba(74, 52, 40, 0.7);
+      font-weight: 500;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .debug-panel {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      width: 380px;
+      max-width: calc(100vw - 28px);
+      background: rgba(36, 20, 11, 0.95);
+      border: 1.5px solid #C89658;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      color: #F4EDE4;
+      z-index: 100;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .debug-panel details {
+      padding: 10px 14px;
+    }
+
+    .debug-panel summary {
+      font-weight: 700;
+      color: #D4A373;
+      cursor: pointer;
+      outline: none;
+      margin-bottom: 6px;
+      user-select: none;
+    }
+
+    .debug-logs-container {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 8px;
+    }
+
+    .debug-log-entry {
+      padding: 4px 7px;
+      background: rgba(255, 255, 255, 0.05);
+      border-left: 3px solid #C89658;
+      border-radius: 4px;
+      color: #E2D7CC;
+      word-break: break-word;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 680px) {
+      .carousel-outer-wrapper {
+        margin: 0;
+      }
+      .carousel-nav-btn {
+        display: none;
+      }
+      .artisan-card {
+        flex: 0 0 190px;
+        min-width: 190px;
+        max-width: 190px;
+      }
+      .order-board-section {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Pendant Lights Hanging from Top -->
+  <div class="pendant-rig">
+    <div class="pendant-unit pendant-1">
+      <div class="pendant-cord"></div>
+      <div class="pendant-shade">
+        <div class="pendant-glow"></div>
+      </div>
+    </div>
+    <div class="pendant-unit pendant-2">
+      <div class="pendant-cord" style="height: 52px;"></div>
+      <div class="pendant-shade">
+        <div class="pendant-glow"></div>
+      </div>
+    </div>
+    <div class="pendant-unit pendant-3">
+      <div class="pendant-cord" style="height: 42px;"></div>
+      <div class="pendant-shade">
+        <div class="pendant-glow"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grand Oval Arch Window Kiosk -->
+  <div class="arch-container">
+    <div class="arch-window">
+
+      <header class="john-hero" id="johnHeroArea" onclick="handleFirstUserInteraction()">
+        <div class="john-figure state-idle" id="johnFigure">
+          <!-- Pearl Orb Head -->
+          <div class="pearl-head">
+            <div class="pearl-ripple"></div>
+            <div class="pearl-ripple"></div>
+            <div class="pearl-ripple"></div>
+            <div class="pearl-aura"></div>
+            <div class="pearl-sheen"></div>
+            <div class="pearl-core">
+              <div class="pearl-blob blob-gold"></div>
+              <div class="pearl-blob blob-crema"></div>
+              <div class="pearl-blob blob-amber"></div>
+              <div class="pearl-blob blob-vanilla"></div>
+            </div>
+          </div>
+
+          <!-- Original Flat Barista Shoulders Silhouette -->
+          <svg class="john-silhouette-svg" viewBox="0 0 200 100" fill="none">
+            <!-- Torso / Apron Shoulders -->
+            <path d="M100 12C85 12 76 22 65 30C40 46 15 62 0 100H200C185 62 160 46 135 30C124 22 115 12 100 12Z" fill="#1C4434"/>
+            <!-- Elegant Apron V-Neck Strap -->
+            <path d="M72 32L100 68L128 32" stroke="#B9773F" stroke-width="4" stroke-linecap="round"/>
+            <path d="M82 44L100 68L118 44" stroke="#F6EFE2" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <h1 class="hero-title">Luma</h1>
+        <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(212,163,115,0.65);margin-top:-6px;margin-bottom:4px;font-weight:600;">The Brew Room</div>
+
+        <!-- One Calm Line of Wake Text -->
+        <p class="wake-prompt-line" id="wakePromptLine">Tap once to wake the café, then just say 'Hi Luma'</p>
+      </header>
+
+      <!-- =========================================================
+           SECTION 3: ORDER BOARD (PREPARING & READY PANELS)
+           ========================================================= -->
+      <section class="order-board-section">
+        <!-- Preparing Panel -->
+        <div class="order-panel" id="panelPreparing">
+          <div class="panel-header">
+            <h2 class="panel-title">⏳ Preparing</h2>
+            <span class="panel-count" id="countPreparing">0</span>
+          </div>
+          <div class="orders-grid" id="gridPreparing">
+            <div class="orders-empty-state">No orders in queue</div>
+          </div>
+        </div>
+
+        <!-- Ready Panel -->
+        <div class="order-panel" id="panelReady">
+          <div class="panel-header">
+            <h2 class="panel-title">✨ Ready</h2>
+            <span class="panel-count" id="countReady">0</span>
+          </div>
+          <div class="orders-grid" id="gridReady">
+            <div class="orders-empty-state">No orders ready</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: 12-ITEM MENU (NO STOCK BADGES / NUMBERS)
+           ========================================================= -->
+      <main class="menu-section" id="menuSection">
+        <div id="carouselCategoriesContainer"></div>
+        <div class="kiosk-privacy-line">
+          <p>Luma listens only after you say 'Hi Luma'. Speech is processed by your browser's speech service. Nothing you say before that is stored.</p>
+        </div>
+      </main>
+
+      <!-- =========================================================
+           SECTION 4B: POST-ORDER FULFILLMENT PREPARATION STAGE
+           (Classic Coffee Brewing & Sourdough Sandwich Grilling Animations)
+           ========================================================= -->
+      <section class="fulfillment-section" id="fulfillmentSection" style="display: none;">
+        <!-- Order Summary Breakdown Card (No popup box) -->
+        <div class="order-summary-card" id="orderSummaryCard">
+          <div class="summary-card-header">
+            <span class="summary-eyebrow">ORDER SUMMARY</span>
+            <div class="summary-id-badge" id="summaryOrderId">Order #A108</div>
+          </div>
+          <div class="summary-items-list" id="summaryItemsList">
+            <!-- Dynamically populated with items, quantities, thumbnails and amounts -->
+          </div>
+          <div class="summary-total-row">
+            <span>Total Amount</span>
+            <span class="summary-total-val" id="summaryTotalAmount">Rs. 140</span>
+          </div>
+        </div>
+
+        <!-- Header Card -->
+        <div class="fulfillment-header-card">
+          <div class="fulfillment-status-badge">
+            <span class="status-pulse-dot"></span>
+            <span id="fulfillmentOrderId">Order #A101</span>
+            <span class="fulfillment-tag">Now Brewing & Grilling</span>
+          </div>
+          <h2 class="fulfillment-title" id="fulfillmentHeading">Handcrafting Your Order</h2>
+          <p class="fulfillment-items-summary" id="fulfillmentItemsSummary">1x Cappuccino</p>
+          <div class="fulfillment-timer-chip" id="fulfillmentTimerChip">
+            ⏱️ Estimated Wait: <strong id="fulfillmentWaitTime">~3 mins</strong>
+          </div>
+        </div>
+
+        <!-- Animated Crafting Canvas (Coffee Brewing & Sandwich Sizzling) -->
+        <div class="kitchen-stage" id="kitchenStage">
+          <!-- 1. Artisanal Coffee Brewing Station -->
+          <div class="craft-station coffee-station" id="stationCoffee">
+            <div class="station-label">☕ Pour-Over & Espresso Siphon</div>
+            <div class="station-visual">
+              <svg viewBox="0 0 200 240" class="coffee-brew-svg">
+                <!-- Wooden Stand -->
+                <path d="M40 220 L160 220" stroke="#8C5323" stroke-width="8" stroke-linecap="round"/>
+                <path d="M60 220 L60 80 Q60 50 90 50 L120 50" fill="none" stroke="#B9773F" stroke-width="6" stroke-linecap="round"/>
+                <!-- Top Dripper Filter Glass -->
+                <path d="M85 50 L145 50 L130 95 L100 95 Z" fill="rgba(191, 227, 223, 0.45)" stroke="#2F8F78" stroke-width="3"/>
+                <!-- Coffee grounds inside dripper -->
+                <path d="M92 60 L138 60 L126 88 L104 88 Z" fill="#4A2E18"/>
+                <!-- Falling Coffee Drops into Cup -->
+                <circle class="coffee-drop drop1" cx="115" cy="110" r="3.5" fill="#4A2E18"/>
+                <circle class="coffee-drop drop2" cx="115" cy="135" r="3" fill="#4A2E18"/>
+                <circle class="coffee-drop drop3" cx="115" cy="160" r="2.5" fill="#4A2E18"/>
+                <!-- Ceramic Coffee Cup below -->
+                <path d="M85 180 Q85 210 115 210 Q145 210 145 180 Z" fill="#F6EFE2" stroke="#2F8F78" stroke-width="3"/>
+                <path d="M145 186 C155 186 158 198 145 204" fill="none" stroke="#2F8F78" stroke-width="3"/>
+                <!-- Coffee liquid in cup -->
+                <path class="cup-fill-level" d="M90 188 Q115 192 140 188 Q142 205 115 205 Q88 205 90 188 Z" fill="#5A381E"/>
+                <!-- Swirling Rising Steam -->
+                <g class="steam-group">
+                  <path class="steam-trail steam1" d="M102 170 Q95 150 105 130 Q115 110 106 90" fill="none" stroke="rgba(246, 239, 226, 0.75)" stroke-width="2.5" stroke-linecap="round"/>
+                  <path class="steam-trail steam2" d="M116 166 Q124 145 115 125 Q106 105 118 85" fill="none" stroke="rgba(246, 239, 226, 0.85)" stroke-width="3" stroke-linecap="round"/>
+                  <path class="steam-trail steam3" d="M128 172 Q136 152 126 132 Q118 115 127 96" fill="none" stroke="rgba(246, 239, 226, 0.7)" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <!-- Soft Golden Glow behind cup -->
+                <ellipse cx="115" cy="195" rx="40" ry="15" fill="#FFF3D6" opacity="0.35"/>
+              </svg>
+            </div>
+            <div class="station-caption">Dripping fresh artisan brew with rich crema...</div>
+          </div>
+
+          <!-- 2. Artisanal Sandwich Press Station -->
+          <div class="craft-station sandwich-station" id="stationSandwich">
+            <div class="station-label">🥪 Sourdough Grill & Press</div>
+            <div class="station-visual">
+              <svg viewBox="0 0 200 240" class="sandwich-grill-svg">
+                <!-- Grill Base Stand -->
+                <rect x="35" y="185" width="130" height="26" rx="8" fill="#1A1A1A" stroke="#B9773F" stroke-width="3"/>
+                <path d="M45 185 L155 185" stroke="#B9773F" stroke-width="2"/>
+                <!-- Lower Grill Plate with ridges -->
+                <path d="M48 180 L152 180" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+                <!-- Toasted Artisan Bread Layers -->
+                <!-- Bottom Slice -->
+                <path d="M50 172 Q100 166 150 172 L148 180 L52 180 Z" fill="#D49A6A" stroke="#8C5323" stroke-width="2"/>
+                <!-- Fillings -->
+                <path d="M54 165 C65 163 80 168 95 164 C110 167 125 162 146 165 L148 173 L52 173 Z" fill="#E88A96"/>
+                <circle cx="70" cy="168" r="4" fill="#2F8F78"/>
+                <circle cx="105" cy="167" r="4.5" fill="#F6EFE2"/>
+                <circle cx="130" cy="168" r="4" fill="#2F8F78"/>
+                <!-- Melting Cheese Drip Animation -->
+                <path class="cheese-drip" d="M78 168 Q80 182 85 182 Q90 182 89 168" fill="#F3C9A0"/>
+                <path class="cheese-drip delay" d="M118 168 Q120 180 124 180 Q128 180 127 168" fill="#F3C9A0"/>
+                <!-- Top Slice of Toasted Sourdough -->
+                <path d="M50 152 Q100 144 150 152 L150 164 Q100 156 50 164 Z" fill="#E5B07E" stroke="#8C5323" stroke-width="2"/>
+                <!-- Golden Diagonal Grill Marks on Bread -->
+                <line x1="68" y1="151" x2="82" y2="162" stroke="#683917" stroke-width="3" stroke-linecap="round"/>
+                <line x1="92" y1="149" x2="106" y2="160" stroke="#683917" stroke-width="3" stroke-linecap="round"/>
+                <line x1="116" y1="149" x2="130" y2="160" stroke="#683917" stroke-width="3" stroke-linecap="round"/>
+                <!-- Upper Press Lid (Bobs with sizzle pressure) -->
+                <g class="grill-press-lid">
+                  <path d="M42 142 L158 142 L150 130 L50 130 Z" fill="#262626" stroke="#B9773F" stroke-width="2.5"/>
+                  <path d="M80 130 L80 112 Q100 108 120 112 L120 130" fill="none" stroke="#B9773F" stroke-width="6" stroke-linecap="round"/>
+                </g>
+                <!-- Savory Sizzle Steam Puffs -->
+                <g class="sizzle-steam">
+                  <path class="steam-puff p1" d="M60 140 Q50 115 65 95 Q80 75 70 55" fill="none" stroke="rgba(255, 243, 214, 0.85)" stroke-width="3" stroke-linecap="round"/>
+                  <path class="steam-puff p2" d="M100 135 Q115 110 98 90 Q85 70 105 48" fill="none" stroke="rgba(255, 243, 214, 0.9)" stroke-width="3.5" stroke-linecap="round"/>
+                  <path class="steam-puff p3" d="M140 140 Q150 118 135 98 Q120 78 138 58" fill="none" stroke="rgba(255, 243, 214, 0.8)" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <!-- Sizzle sparkles -->
+                <circle class="sparkle s1" cx="54" cy="148" r="2" fill="#FFF3D6"/>
+                <circle class="sparkle s2" cx="146" cy="148" r="2.5" fill="#FFF3D6"/>
+              </svg>
+            </div>
+            <div class="station-caption">Pressing hot artisan sandwich with melting cheese...</div>
+          </div>
+        </div>
+
+        <!-- Warm Coffee Pun Card -->
+        <div class="fulfillment-pun-card">
+          <div class="pun-badge">☕ Luma's Coffee Wit</div>
+          <div class="pun-quote" id="fulfillmentPunText">"Words cannot espresso how much you bean to this café!"</div>
+        </div>
+
+        <!-- Actions -->
+        <div class="fulfillment-actions">
+          <button type="button" class="order-more-btn" id="btnOrderMore" onclick="showMenuAgain()">
+            <span>📋 View Menu / Order More Items</span>
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Agent Activity Log (Visible ONLY when URL contains ?debug=1) -->
+  <aside id="debugPanel" class="debug-panel" style="display: none;">
+    <details open>
+      <summary>🐞 Agent Activity Log (?debug=1)</summary>
+      <div id="debugLogsContainer" class="debug-logs-container">
+        <div class="debug-log-entry">Waiting for customer speech or order interaction...</div>
+      </div>
+    </details>
+  </aside>
+
+  <!-- =========================================================
+       SECTION 5: SPEECH SYNTHESIS, SPEECH RECOGNITION & BOARD LOGIC
+       ========================================================= -->
+  <script>
+    /* ---------------------------------------------------------
+       1. AMBIENT BUBBLES GENERATOR
+       --------------------------------------------------------- */
+    const bubblesContainer = document.getElementById("bubblesContainer");
+    function createAmbientBubbles() {
+      if (!bubblesContainer) return;
+      const bubbleCount = 18;
+      for (let i = 0; i < bubbleCount; i++) {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        const size = Math.floor(Math.random() * 14) + 8;
+        const left = Math.random() * 96;
+        const duration = (Math.random() * 8 + 7).toFixed(1);
+        const delay = (Math.random() * 10).toFixed(1);
+
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${left}%`;
+        bubble.style.animationDuration = `${duration}s`;
+        bubble.style.animationDelay = `-${delay}s`;
+        bubblesContainer.appendChild(bubble);
+      }
+    }
+    createAmbientBubbles();
+
+    /* ---------------------------------------------------------
+       2. TAB VISIBILITY PAUSE CONTROLLER
+       --------------------------------------------------------- */
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        document.body.classList.add("paused-ambient");
+      } else {
+        document.body.classList.remove("paused-ambient");
+      }
+    });
+
+    /* ---------------------------------------------------------
+       3. SPEECH SYNTHESIS ENGINE (VOICE OUTPUT)
+       --------------------------------------------------------- */
+    let availableVoices = [];
+    let chosenVoice = null;
+    let hasUserInteracted = false;
+    let isSpeaking = false;
+
+    // Load voices and select preferred English voice: en-IN > en-GB > en-US
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      availableVoices = window.speechSynthesis.getVoices();
+
+      // Find en-IN voice first
+      chosenVoice = availableVoices.find(v => v.lang === 'en-IN' || v.lang.startsWith('en-IN'))
+        || availableVoices.find(v => v.lang === 'en-GB' || v.lang.startsWith('en-GB'))
+        || availableVoices.find(v => v.lang === 'en-US' || v.lang.startsWith('en-US'))
+        || availableVoices.find(v => v.lang.startsWith('en'))
+        || availableVoices[0];
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    // Speak text aloud using John's voice
+    function speakText(text, callback) {
+      if (!('speechSynthesis' in window)) {
+        console.warn('Speech synthesis not supported in this browser.');
+        if (callback) callback();
+        return;
+      }
+
+      // Voice only starts after first user tap
+      if (!hasUserInteracted) {
+        console.warn('Speech deferred: awaiting first user tap.');
+        return;
+      }
+
+      try {
+        // (c) Cancel any speech in progress before speaking
+        window.speechSynthesis.cancel();
+
+        // (e) Pause microphone while John speaks so he doesn't hear himself
+        pauseSpeechRecognition();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        if (chosenVoice) {
+          utterance.voice = chosenVoice;
+        }
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+
+        utterance.onstart = function () {
+          isSpeaking = true;
+          setOrbState("speaking");
+        };
+
+        utterance.onend = function () {
+          isSpeaking = false;
+          // Resume microphone after speaking concludes
+          resumeSpeechRecognition();
+          if (callback) callback();
+        };
+
+        // (d) Log any speech error to console
+        utterance.onerror = function (event) {
+          isSpeaking = false;
+          console.error('[SpeechSynthesis Error]', event.error);
+          resumeSpeechRecognition();
+          if (callback) callback();
+        };
+
+        window.speechSynthesis.speak(utterance);
+      } catch (err) {
+        console.error('[Speech Error]', err);
+        resumeSpeechRecognition();
+      }
+    }
+
+    /* ---------------------------------------------------------
+       4. JOHN'S ORB & FIGURE STATE CONTROLLER (NO BUTTONS/LABELS)
+       --------------------------------------------------------- */
+    const VALID_STATES = ["idle", "listening", "thinking", "speaking"];
+    let currentState = "idle";
+
+    function setOrbState(state) {
+      if (!VALID_STATES.includes(state)) return;
+      currentState = state;
+
+      const johnFigure = document.getElementById("johnFigure");
+      if (!johnFigure) return;
+
+      VALID_STATES.forEach(s => johnFigure.classList.remove(`state-${s}`));
+      johnFigure.classList.add(`state-${state}`);
+    }
+
+    /* ---------------------------------------------------------
+       5. CONTINUOUS SPEECH RECOGNITION & WAKE PHRASE LOGIC
+       --------------------------------------------------------- */
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isAwake = false;
+    let silenceTimer = null;
+    let isRecognitionPaused = false;
+    const wakePromptLine = document.getElementById("wakePromptLine");
+
+    // Live transcript bubble element (shows what John heard in real-time)
+    let transcriptBubble = null;
+    let transcriptBubbleTimer = null;
+
+    function showTranscriptBubble(text, isFinal) {
+      if (!transcriptBubble) {
+        transcriptBubble = document.createElement('div');
+        transcriptBubble.id = 'transcriptBubble';
+        transcriptBubble.style.cssText = 'position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(36,20,11,0.88);color:#FAF7F2;padding:8px 20px;border-radius:24px;font-size:14px;font-family:inherit;letter-spacing:0.01em;z-index:9999;pointer-events:none;transition:opacity 0.3s;max-width:80vw;text-align:center;backdrop-filter:blur(6px);';
+        document.body.appendChild(transcriptBubble);
+      }
+      clearTimeout(transcriptBubbleTimer);
+      transcriptBubble.textContent = (isFinal ? '✓ ' : '🎙 ') + text;
+      transcriptBubble.style.opacity = '1';
+      if (isFinal) {
+        transcriptBubbleTimer = setTimeout(() => {
+          if (transcriptBubble) transcriptBubble.style.opacity = '0';
+        }, 2000);
+      }
+    }
+
+    function hideTranscriptBubble() {
+      if (transcriptBubble) transcriptBubble.style.opacity = '0';
+    }
+
+    function initSpeechRecognition() {
+      if (!SpeechRecognition) {
+        console.warn('Speech recognition not available.');
+        wakePromptLine.textContent = "Tap any menu card to order";
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = function (event) {
+        if (isSpeaking || isRecognitionPaused) return;
+
+        const results = event.results;
+        const lastResult = results[results.length - 1];
+        const transcript = lastResult[0].transcript.trim();
+        const isFinal = lastResult.isFinal;
+
+        // Show live transcript bubble while awake
+        if (isAwake && transcript.length > 1) {
+          showTranscriptBubble(transcript, isFinal);
+        }
+
+        const lowerTranscript = transcript.toLowerCase();
+        console.log('[Heard]:', lowerTranscript, isFinal ? '(final)' : '(interim)');
+
+        // Check for wake phrase if not currently awake (only on final results)
+        if (!isAwake) {
+          if (isFinal) {
+            const isWakeMatch = lowerTranscript.includes("hi luma") || lowerTranscript.includes("hey luma") || lowerTranscript.includes("hello luma");
+            if (isWakeMatch) {
+              wakeJohn();
+            }
+          }
+          return;
+        }
+
+        // Only process final results for ordering
+        if (!isFinal) return;
+
+        // Already awake: reset silence timer on voice activity
+        resetSilenceTimer();
+
+        // Process order speech
+        handleSpokenOrderInput(lowerTranscript);
+      };
+
+      recognition.onerror = function (event) {
+        console.warn('[SpeechRecognition Notice]', event.error);
+      };
+
+      recognition.onend = function () {
+        // Automatically restart speech recognition in continuous mode
+        if (hasUserInteracted && !isRecognitionPaused) {
+          try {
+            recognition.start();
+          } catch (e) {
+            // Already active
+          }
+        }
+      };
+    }
+
+    function pauseSpeechRecognition() {
+      isRecognitionPaused = true;
+      if (recognition) {
+        try {
+          recognition.abort();
+        } catch (e) {}
+      }
+    }
+
+    function ensureSpeechRecognitionRunning() {
+      if (!recognition || !hasUserInteracted) return;
+      isRecognitionPaused = false;
+      setTimeout(() => {
+        if (!isSpeaking) {
+          try {
+            recognition.start();
+          } catch (e) {
+            // If already active or starting, browser handles it safely
+          }
+        }
+      }, 180);
+    }
+
+    function resumeSpeechRecognition() {
+      isRecognitionPaused = false;
+      ensureSpeechRecognitionRunning();
+      if (isAwake) {
+        setOrbState("listening");
+      } else {
+        setOrbState("idle");
+      }
+    }
+
+    // Handle First User Tap (Satisfies browser audio autoplay requirement)
+    window.handleFirstUserInteraction = function () {
+      if (hasUserInteracted) return;
+      hasUserInteracted = true;
+
+      // Unlock speechSynthesis
+      if ('speechSynthesis' in window) {
+        const unlockUtterance = new SpeechSynthesisUtterance('');
+        window.speechSynthesis.speak(unlockUtterance);
+      }
+
+      // Start recognition
+      if (!recognition) {
+        initSpeechRecognition();
+      }
+
+      try {
+        recognition.start();
+        wakePromptLine.textContent = "Listening... say 'Hi Luma' to begin";
+        wakePromptLine.classList.add("active");
+      } catch (err) {
+        console.warn('Recognition start info:', err);
+      }
+    };
+
+    // Track completed orders to greet appropriately on return wakeups
+    let sessionOrderCount = 0;
+
+    // Wake John up
+    function wakeJohn() {
+      isAwake = true;
+      resetSilenceTimer();
+
+      // Smoothly return to menu view if on fulfillment screen
+      showMenuAgain();
+
+      wakePromptLine.textContent = "Luma is awake: Tell her what you'd like";
+      wakePromptLine.classList.add("active");
+
+      // Greet customer: if an order was already made, invite a new order!
+      const greeting = sessionOrderCount > 0
+        ? "Welcome back to The Brew Room! What can Luma get started for your next order?"
+        : "Hi there! Welcome to The Brew Room. I'm Luma, what can I get for you today?";
+
+      speakText(greeting, function () {
+        setOrbState("listening");
+      });
+    }
+
+    // Return John to sleep / waiting for wake phrase
+    function sleepJohn() {
+      isAwake = false;
+      clearTimeout(silenceTimer);
+      setOrbState("idle");
+      wakePromptLine.textContent = "Just say 'Hi Luma' to order";
+      wakePromptLine.classList.remove("active");
+      // Ensure recognition is running so "Hi Luma" is detected on next attempt
+      ensureSpeechRecognitionRunning();
+    }
+
+    // 30 seconds of silence timer
+    function resetSilenceTimer() {
+      clearTimeout(silenceTimer);
+      silenceTimer = setTimeout(() => {
+        if (isAwake) {
+          sleepJohn();
+        }
+      }, 30000);
+    }
+
+    // Debug Mode Check (?debug=1)
+    const isDebugMode = window.location.search.includes('debug=1');
+    const debugPanel = document.getElementById('debugPanel');
+    const debugLogsContainer = document.getElementById('debugLogsContainer');
+
+    if (isDebugMode && debugPanel) {
+      debugPanel.style.display = 'block';
+    }
+
+    function appendActivityLogs(logs) {
+      if (!isDebugMode || !logs || !Array.isArray(logs) || logs.length === 0) return;
+      if (!debugLogsContainer) return;
+
+      logs.forEach(log => {
+        const entry = document.createElement('div');
+        entry.className = 'debug-log-entry';
+        entry.textContent = log;
+        debugLogsContainer.appendChild(entry);
+      });
+      debugLogsContainer.scrollTop = debugLogsContainer.scrollHeight;
+    }
+
+    // Kiosk Session ID Generator
+    let kioskSessionId = sessionStorage.getItem('kiosk_session_id');
+    if (!kioskSessionId) {
+      kioskSessionId = 'kiosk_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+      sessionStorage.setItem('kiosk_session_id', kioskSessionId);
+    }
+
+    // Warm Acoustic Order Confirmation Chime (Web Audio API - C5 -> E5 -> G5 -> C6)
+    function playOrderConfirmationSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        if (ctx.state === 'suspended') {
+          ctx.resume();
+        }
+        const now = ctx.currentTime;
+        
+        // Warm harmonic cafe chime notes with bell decay
+        const chimeNotes = [
+          { freq: 523.25, time: 0.00, dur: 0.50 },
+          { freq: 659.25, time: 0.08, dur: 0.55 },
+          { freq: 783.99, time: 0.16, dur: 0.70 },
+          { freq: 1046.50, time: 0.24, dur: 0.95 }
+        ];
+
+        chimeNotes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(n.freq, now + n.time);
+
+          gain.gain.setValueAtTime(0.0001, now + n.time);
+          gain.gain.exponentialRampToValueAtTime(0.20, now + n.time + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + n.time + n.dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now + n.time);
+          osc.stop(now + n.time + n.dur);
+        });
+      } catch (e) {
+        console.warn('Audio chime notice:', e);
+      }
+    }
+
+    // Process customer spoken request
+    async function handleSpokenOrderInput(transcript) {
+      hideTranscriptBubble();
+      setOrbState("thinking");
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: transcript,
+            sessionId: kioskSessionId
+          })
+        });
+        const data = await res.json();
+
+        // Render agent activity logs if ?debug=1
+        if (data.activityLogs) {
+          appendActivityLogs(data.activityLogs);
+        }
+
+        if (data.success) {
+          // ORDER FULLY CONFIRMED & PLACED — show preparation screen
+          if (data.orderCreated && data.orderId) {
+            sessionOrderCount++;
+            playOrderConfirmationSound();
+            addOrderToPreparing(data.orderId, data.waitMinutes);
+            // Hide any open confirmation popup first
+            hideOrderConfirmPopup();
+            showOrderPreparation({
+              orderId: data.orderId,
+              waitMinutes: data.waitMinutes,
+              total: data.total,
+              items: data.items,
+              pun: data.pun
+            });
+            // Announce and then sleep so customer can say Hi John for another order
+            speakText(data.reply, function () {
+              sleepJohn();
+            });
+
+          // AWAITING CONFIRMATION — show popup with order summary and Yes/Cancel buttons
+          } else if (data.awaitingConfirmation && data.pendingOrder) {
+            showOrderConfirmPopup(data.pendingOrder, data.reply);
+            speakText(data.reply, function () {
+              setOrbState("listening");
+              resetSilenceTimer();
+            });
+
+          } else {
+            // Recommendation, mood prompt, or out-of-stock suggestion
+            speakText(data.reply, function () {
+              setOrbState("listening");
+              resetSilenceTimer();
+            });
+          }
+        } else {
+          speakText("I didn't quite catch that. Could you repeat that for me?", function () {
+            setOrbState("listening");
+          });
+        }
+      } catch (err) {
+        console.error('Chat error:', err);
+        speakText("I had trouble hearing that. Please try again.", function () {
+          setOrbState("listening");
+        });
+      }
+    }
+
+    /* ---------------------------------------------------------
+       6. ORDER BOARD ENGINE (PREPARING & READY QUEUES)
+       --------------------------------------------------------- */
+    const gridPreparing = document.getElementById("gridPreparing");
+    const gridReady = document.getElementById("gridReady");
+    const countPreparing = document.getElementById("countPreparing");
+    const countReady = document.getElementById("countReady");
+
+    let preparingQueue = [];
+    let readyQueue = [];
+
+    function addOrderToPreparing(orderId, waitMinutes) {
+      preparingQueue.push({
+        orderId,
+        waitMinutes,
+        createdAt: Date.now()
+      });
+      renderOrderBoard();
+
+      const transitionDelayMs = Math.max(8000, waitMinutes * 1000 * 2.5);
+
+      setTimeout(() => {
+        moveOrderToReady(orderId);
+      }, transitionDelayMs);
+    }
+
+    function moveOrderToReady(orderId) {
+      const idx = preparingQueue.findIndex(o => o.orderId === orderId);
+      if (idx !== -1) {
+        const order = preparingQueue.splice(idx, 1)[0];
+        readyQueue.push(order);
+        renderOrderBoard();
+
+        if (currentFulfillmentOrderId === orderId) {
+          const fulfillmentHeading = document.getElementById('fulfillmentHeading');
+          const fulfillmentTimerChip = document.getElementById('fulfillmentTimerChip');
+          if (fulfillmentHeading) fulfillmentHeading.textContent = "Order Ready at Counter!";
+          if (fulfillmentTimerChip) {
+            fulfillmentTimerChip.innerHTML = "&#10004; <strong>Ready for Pickup</strong>";
+            fulfillmentTimerChip.style.background = "rgba(47, 143, 120, 0.2)";
+          }
+          // After 6 seconds, automatically return smoothly to menu
+          setTimeout(() => {
+            if (currentFulfillmentOrderId === orderId) {
+              showMenuAgain();
+            }
+          }, 6000);
+        }
+
+        setTimeout(() => {
+          removeOrderFromReady(orderId);
+        }, 15000);
+      }
+    }
+
+    function removeOrderFromReady(orderId) {
+      const idx = readyQueue.findIndex(o => o.orderId === orderId);
+      if (idx !== -1) {
+        readyQueue.splice(idx, 1);
+        renderOrderBoard();
+      }
+    }
+
+    function renderOrderBoard() {
+      if (!gridPreparing || !gridReady) return;
+
+      countPreparing.textContent = preparingQueue.length;
+      countReady.textContent = readyQueue.length;
+
+      if (preparingQueue.length === 0) {
+        gridPreparing.innerHTML = '<div class="orders-empty-state">No orders in queue</div>';
+      } else {
+        gridPreparing.innerHTML = preparingQueue
+          .map(o => '<div class="order-ticket ticket-preparing">#' + o.orderId + '</div>')
+          .join('');
+      }
+
+      if (readyQueue.length === 0) {
+        gridReady.innerHTML = '<div class="orders-empty-state">No orders ready</div>';
+      } else {
+        gridReady.innerHTML = readyQueue
+          .map(o => '<div class="order-ticket ticket-ready">#' + o.orderId + '</div>')
+          .join('');
+      }
+    }
+
+    /* ---------------------------------------------------------
+       7. 12-ITEM CAFÉ MENU DATA & ARTISAN CAROUSEL RENDERER
+       --------------------------------------------------------- */
+    const MENU_ITEMS_DETAILED = [
+      // 1. Hot Brews (OUR SPECIAL COFFEE)
+      {
+        id: "cappuccino",
+        name: "Cappuccino",
+        category: "OUR SPECIAL COFFEE",
+        catKey: "special_coffee",
+        type: "veg",
+        price: 140,
+        prepMinutes: 2,
+        image: "/images/cappuccino.jpg",
+        ingredients: "Single-origin Arabica, steamed whole milk & dusted cocoa micro-foam",
+        macros: { kcal: "110 kcal", protein: "6g Protein", carbs: "9g Carbs" },
+        healthTag: "Antioxidant Rich"
+      },
+      {
+        id: "signature_filter_coffee",
+        name: "Signature Filter Coffee",
+        category: "OUR SPECIAL COFFEE",
+        catKey: "special_coffee",
+        type: "veg",
+        price: 110,
+        prepMinutes: 2,
+        image: "/images/signature_filter_coffee.jpg",
+        ingredients: "Traditional slow-dripped chicory decoction frothed with hot creamy milk",
+        macros: { kcal: "85 kcal", protein: "4g Protein", carbs: "7g Carbs" },
+        healthTag: "Digestive Aid"
+      },
+      {
+        id: "americano_espresso",
+        name: "Americano / Espresso",
+        category: "OUR SPECIAL COFFEE",
+        catKey: "special_coffee",
+        type: "veg",
+        price: 120,
+        prepMinutes: 2,
+        image: "/images/americano_espresso.jpg",
+        ingredients: "Bold double-shot Arabica espresso poured over hot mountain spring water",
+        macros: { kcal: "5 kcal", protein: "0.5g Protein", carbs: "0g Carbs" },
+        healthTag: "Keto & Zero Sugar"
+      },
+      {
+        id: "masala_chai_latte",
+        name: "Masala Chai Latte",
+        category: "OUR SPECIAL COFFEE",
+        catKey: "special_coffee",
+        type: "veg",
+        price: 90,
+        prepMinutes: 2,
+        image: "/images/masala_chai_latte.jpg",
+        ingredients: "Crushed green cardamom, cinnamon, ginger & clove simmered in Assam tea",
+        macros: { kcal: "125 kcal", protein: "4g Protein", carbs: "14g Carbs" },
+        healthTag: "Immunity Booster"
+      },
+
+      // 2. Cold Brews (OUR REFRESHING COLD BREWS)
+      {
+        id: "classic_cold_brew",
+        name: "Classic Cold Brew",
+        category: "OUR REFRESHING COLD BREWS",
+        catKey: "cold_brews",
+        type: "veg",
+        price: 180,
+        prepMinutes: 2,
+        image: "/images/classic_cold_brew.jpg",
+        ingredients: "18-hour cold steeped coarse-ground beans served over crystal clear ice",
+        macros: { kcal: "10 kcal", protein: "1g Protein", carbs: "1g Carbs" },
+        healthTag: "Low Acid & Sugar-Free"
+      },
+      {
+        id: "classic_cold_coffee",
+        name: "Classic Cold Coffee",
+        category: "OUR REFRESHING COLD BREWS",
+        catKey: "cold_brews",
+        type: "veg",
+        price: 160,
+        prepMinutes: 2,
+        image: "/images/classic_cold_coffee.jpg",
+        ingredients: "Velvety iced blended espresso with chilled milk and a hint of vanilla",
+        macros: { kcal: "165 kcal", protein: "5g Protein", carbs: "18g Carbs" },
+        healthTag: "Pre-Workout Energy"
+      },
+      {
+        id: "classic_lemonade",
+        name: "Classic Lemonade",
+        category: "OUR REFRESHING COLD BREWS",
+        catKey: "cold_brews",
+        type: "veg",
+        price: 100,
+        prepMinutes: 2,
+        image: "/images/classic_lemonade.jpg",
+        ingredients: "Hand-pressed Meyer lemons, raw organic honey and fresh garden mint",
+        macros: { kcal: "75 kcal", protein: "0g Protein", carbs: "16g Carbs" },
+        healthTag: "Vitamin C Hydration"
+      },
+
+      // 3. Artisan Sourdough & Toasties (ARTISAN SOURDOUGH & TOASTIES)
+      {
+        id: "paneer_tikka_sandwich",
+        name: "Paneer Tikka Sandwich",
+        category: "ARTISAN SOURDOUGH & TOASTIES",
+        catKey: "artisan_food",
+        type: "veg",
+        price: 190,
+        prepMinutes: 5,
+        isFood: true,
+        image: "/images/paneer_tikka_sandwich.jpg",
+        ingredients: "Spiced grilled cottage cheese, bell peppers & mint chutney on sourdough",
+        macros: { kcal: "380 kcal", protein: "18g Protein", carbs: "32g Carbs" },
+        healthTag: "High Protein Veg"
+      },
+      {
+        id: "tandoori_chicken_sandwich",
+        name: "Tandoori Chicken Sandwich",
+        category: "ARTISAN SOURDOUGH & TOASTIES",
+        catKey: "artisan_food",
+        type: "non-veg",
+        price: 220,
+        prepMinutes: 5,
+        isFood: true,
+        image: "/images/tandoori_chicken_sandwich.jpg",
+        ingredients: "Char-grilled tandoori chicken breast, garlic aioli & pickled red onions",
+        macros: { kcal: "420 kcal", protein: "28g Protein", carbs: "30g Carbs" },
+        healthTag: "Lean Muscle Protein"
+      },
+      {
+        id: "chilli_cheese_garlic_toast",
+        name: "Chilli Cheese Garlic Toast",
+        category: "ARTISAN SOURDOUGH & TOASTIES",
+        catKey: "artisan_food",
+        type: "veg",
+        price: 150,
+        prepMinutes: 5,
+        isFood: true,
+        image: "/images/chilli_cheese_garlic_toast.jpg",
+        ingredients: "Toasted sourdough bread baked with melted mozzarella & bird's eye chilies",
+        macros: { kcal: "290 kcal", protein: "12g Protein", carbs: "26g Carbs" },
+        healthTag: "Good Calcium"
+      },
+      {
+        id: "chicken_cheese_toasties",
+        name: "Chicken and Cheese Toasties",
+        category: "ARTISAN SOURDOUGH & TOASTIES",
+        catKey: "artisan_food",
+        type: "non-veg",
+        price: 180,
+        prepMinutes: 5,
+        isFood: true,
+        image: "/images/chicken_cheese_toasties.jpg",
+        ingredients: "Shredded herb chicken with melted cheddar & mozzarella in golden brioche",
+        macros: { kcal: "360 kcal", protein: "22g Protein", carbs: "25g Carbs" },
+        healthTag: "High Protein"
+      },
+
+      // 4. Desserts & Pancakes (OUR SPECIAL DESSERT & BITES)
+      {
+        id: "classic_pancake",
+        name: "Classic Pancake",
+        category: "OUR SPECIAL DESSERT & BITES",
+        catKey: "special_dessert",
+        type: "veg",
+        price: 170,
+        prepMinutes: 5,
+        isFood: true,
+        image: "/images/classic_pancake.jpg",
+        ingredients: "Fluffy golden buttermilk pancake stack served with pure maple syrup & butter",
+        macros: { kcal: "310 kcal", protein: "8g Protein", carbs: "44g Carbs" },
+        healthTag: "Comfort Carbs"
+      }
+    ];
+
+    function scrollCarousel(catKey, direction) {
+      const track = document.getElementById('carousel_' + catKey);
+      if (!track) return;
+      const cardWidth = 234;
+      track.scrollBy({ left: direction * cardWidth, behavior: 'smooth' });
+    }
+
+    function toggleFavorite(itemId, btn) {
+      btn.classList.toggle('favorited');
+    }
+
+    function renderMenu() {
+      const container = document.getElementById("carouselCategoriesContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      // Group items by category in designated display order matching reference image
+      const categoryOrder = [
+        { title: "OUR SPECIAL COFFEE", key: "special_coffee" },
+        { title: "OUR REFRESHING COLD BREWS", key: "cold_brews" },
+        { title: "ARTISAN SOURDOUGH & TOASTIES", key: "artisan_food" },
+        { title: "OUR SPECIAL DESSERT & BITES", key: "special_dessert" }
+      ];
+
+      categoryOrder.forEach(cat => {
+        const catItems = MENU_ITEMS_DETAILED.filter(i => i.catKey === cat.key);
+        if (catItems.length === 0) return;
+
+        const block = document.createElement("div");
+        block.className = "cafe-category-block";
+
+        // Category Header (Centered uppercase title matching reference)
+        const header = document.createElement("div");
+        header.className = "cafe-category-header";
+        const title = document.createElement("h3");
+        title.className = "cafe-category-title";
+        title.textContent = cat.title;
+        header.appendChild(title);
+        block.appendChild(header);
+
+        // Carousel Outer Wrapper with Navigation Arrows
+        const wrapper = document.createElement("div");
+        wrapper.className = "carousel-outer-wrapper";
+
+        // Left Navigation Arrow Button
+        const prevBtn = document.createElement("button");
+        prevBtn.type = "button";
+        prevBtn.className = "carousel-nav-btn prev-btn";
+        prevBtn.innerHTML = "&#8249;";
+        prevBtn.title = "Previous";
+        prevBtn.onclick = () => scrollCarousel(cat.key, -1);
+
+        // Right Navigation Arrow Button
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "carousel-nav-btn next-btn";
+        nextBtn.innerHTML = "&#8250;";
+        nextBtn.title = "Next";
+        nextBtn.onclick = () => scrollCarousel(cat.key, 1);
+
+        // Carousel Track
+        const track = document.createElement("div");
+        track.className = "carousel-track";
+        track.id = "carousel_" + cat.key;
+
+        catItems.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "artisan-card";
+
+          // 1. Media Box (Top Image, Diet Dot, Heart Favorite)
+          const mediaBox = document.createElement("div");
+          mediaBox.className = "card-media-box";
+
+          const dietDot = document.createElement("span");
+          dietDot.className = "diet-badge " + item.type + " card-diet-dot";
+          dietDot.title = item.type === 'veg' ? 'Vegetarian' : 'Non-Vegetarian';
+
+          const heartBtn = document.createElement("button");
+          heartBtn.type = "button";
+          heartBtn.className = "card-heart-btn";
+          heartBtn.innerHTML = "&#9825;";
+          heartBtn.title = "Save to favorites";
+          heartBtn.onclick = (e) => {
+            e.stopPropagation();
+            toggleFavorite(item.id, heartBtn);
+          };
+
+          const img = document.createElement("img");
+          img.className = "card-media-img";
+          img.src = item.image;
+          img.alt = item.name;
+          img.loading = "lazy";
+          img.onerror = function() {
+            this.src = "/images/cappuccino.jpg";
+          };
+
+          mediaBox.appendChild(dietDot);
+          mediaBox.appendChild(heartBtn);
+          mediaBox.appendChild(img);
+          card.appendChild(mediaBox);
+
+          // 2. Content Body
+          const contentBody = document.createElement("div");
+          contentBody.className = "card-content-body";
+
+          // Title
+          const titleEl = document.createElement("h4");
+          titleEl.className = "card-title-text";
+          titleEl.textContent = item.name;
+          contentBody.appendChild(titleEl);
+
+          // Description / Ingredients
+          const descEl = document.createElement("p");
+          descEl.className = "card-desc-text";
+          descEl.textContent = item.ingredients;
+          contentBody.appendChild(descEl);
+
+          // Health Enthusiast Macros Strip
+          const macrosStrip = document.createElement("div");
+          macrosStrip.className = "health-macros-strip";
+          macrosStrip.innerHTML = '<span class="macro-chip" title="Calories">&#9889; ' + item.macros.kcal + '</span>' +
+            '<span class="macro-divider">&bull;</span>' +
+            '<span class="macro-chip" title="Protein">&#128170; ' + item.macros.protein + '</span>' +
+            '<span class="macro-divider">&bull;</span>' +
+            '<span class="macro-chip" title="Carbohydrates">&#127806; ' + item.macros.carbs + '</span>' +
+            '<span class="health-tag-chip">' + item.healthTag + '</span>';
+          contentBody.appendChild(macrosStrip);
+
+          // Bottom Price & Order Now Button
+          const bottomRow = document.createElement("div");
+          bottomRow.className = "card-bottom-row";
+
+          const priceEl = document.createElement("div");
+          priceEl.className = "card-price-value";
+          priceEl.textContent = "Rs. " + item.price;
+
+          const orderBtn = document.createElement("button");
+          orderBtn.type = "button";
+          orderBtn.className = "card-order-btn";
+          orderBtn.textContent = "Order Now";
+          orderBtn.onclick = () => handleMenuCardClick(item);
+
+          bottomRow.appendChild(priceEl);
+          bottomRow.appendChild(orderBtn);
+          contentBody.appendChild(bottomRow);
+
+          card.appendChild(contentBody);
+          track.appendChild(card);
+        });
+
+        wrapper.appendChild(prevBtn);
+        wrapper.appendChild(track);
+        wrapper.appendChild(nextBtn);
+        block.appendChild(wrapper);
+        container.appendChild(block);
+      });
+    }
+
+    // Direct card click order handling
+    async function handleMenuCardClick(item) {
+      handleFirstUserInteraction();
+      playOrderConfirmationSound();
+      setOrbState("thinking");
+
+      try {
+        const res = await fetch('/api/order', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ itemId: item.id })
+        });
+        const data = await res.json();
+
+        if (data.outOfStock) {
+          speakText(data.message, function () {
+            setOrbState("idle");
+          });
+        } else if (data.success) {
+          sessionOrderCount++;
+          addOrderToPreparing(data.orderId, data.waitMinutes);
+          showOrderPreparation({
+            orderId: data.orderId,
+            waitMinutes: data.waitMinutes,
+            total: data.total || item.price,
+            items: data.items || [item],
+            pun: data.pun
+          });
+          speakText(data.spokenAnnouncement, function () {
+            sleepJohn();
+          });
+        }
+      } catch (err) {
+        console.error('Order error:', err);
+      }
+    }
+
+    /* ---------------------------------------------------------
+       7b. ORDER CONFIRMATION POPUP (shown before order is placed)
+       --------------------------------------------------------- */
+    let confirmPopupEl = null;
+
+    function showOrderConfirmPopup(pendingOrder, johnReplyText) {
+      // Remove any existing popup
+      hideOrderConfirmPopup();
+
+      const items = Array.isArray(pendingOrder.items) ? pendingOrder.items : [];
+      const total = pendingOrder.total || 0;
+      const wait = pendingOrder.waitMinutes || 2;
+
+      // Build item rows HTML
+      const itemRowsHtml = items.map(item => {
+        const qty = item.qty || 1;
+        const price = item.price || 140;
+        const imgId = item.id || 'cappuccino';
+        return `<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(212,163,115,0.15);">
+          <img src="/images/${imgId}.jpg" alt="${item.name}" style="width:44px;height:44px;border-radius:10px;object-fit:cover;" onerror="this.src='/images/cappuccino.jpg'">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:13px;font-weight:600;color:#24140B;">${item.name}</div>
+            <div style="font-size:12px;color:#8B6F47;">Qty: ${qty} × Rs. ${price}</div>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:#D4A373;">Rs. ${qty * price}</div>
+        </div>`;
+      }).join('');
+
+      // Popup overlay
+      confirmPopupEl = document.createElement('div');
+      confirmPopupEl.id = 'orderConfirmPopup';
+      confirmPopupEl.style.cssText = 'position:fixed;inset:0;background:rgba(20,12,5,0.65);z-index:10000;display:flex;align-items:center;justify-content:center;padding:24px;backdrop-filter:blur(4px);animation:fadeInOverlay 0.25s ease;';
+
+      confirmPopupEl.innerHTML = `
+        <div style="background:#FAF7F2;border-radius:20px;max-width:420px;width:100%;box-shadow:0 24px 64px rgba(36,20,11,0.35);overflow:hidden;animation:slideUpCard 0.3s cubic-bezier(0.22,1,0.36,1);">
+          <!-- Header -->
+          <div style="background:linear-gradient(135deg,#D4A373,#B8864E);padding:18px 22px 14px;color:#FAF7F2;">
+            <div style="font-size:11px;letter-spacing:0.12em;font-weight:600;text-transform:uppercase;opacity:0.85;margin-bottom:4px;">Order Summary</div>
+            <div style="font-size:17px;font-weight:700;">Confirm your order?</div>
+            <div style="font-size:12px;margin-top:4px;opacity:0.8;">Ready in ~${wait} min${wait > 1 ? 's' : ''}</div>
+          </div>
+          <!-- Items list -->
+          <div style="padding:4px 20px 0;">${itemRowsHtml}</div>
+          <!-- Total -->
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 20px 4px;">
+            <span style="font-size:13px;color:#8B6F47;font-weight:600;letter-spacing:0.04em;">TOTAL</span>
+            <span style="font-size:20px;font-weight:700;color:#24140B;">Rs. ${total}</span>
+          </div>
+          <!-- Add more hint -->
+          <div style="padding:0 20px 4px;">
+            <div style="font-size:12px;color:#8B6F47;background:rgba(212,163,115,0.12);border-radius:8px;padding:7px 10px;text-align:center;">
+              💬 Say <strong>"yes"</strong> to confirm · Say <strong>"add [item]"</strong> to include more · Say <strong>"cancel"</strong> to start over
+            </div>
+          </div>
+          <!-- Buttons -->
+          <div style="display:flex;gap:10px;padding:14px 20px 18px;">
+            <button onclick="cancelPendingOrder()" style="flex:1;padding:12px;border:2px solid #D4A373;background:transparent;color:#D4A373;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;">
+              ✕ Cancel
+            </button>
+            <button onclick="confirmPendingOrder()" style="flex:2;padding:12px;border:none;background:linear-gradient(135deg,#D4A373,#B8864E);color:#FAF7F2;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:all 0.2s;">
+              ✓ Place Order
+            </button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(confirmPopupEl);
+    }
+
+    function hideOrderConfirmPopup() {
+      if (confirmPopupEl && confirmPopupEl.parentNode) {
+        confirmPopupEl.parentNode.removeChild(confirmPopupEl);
+      }
+      confirmPopupEl = null;
+    }
+
+    // Tap "Place Order" button — send "yes" to John
+    window.confirmPendingOrder = function () {
+      hideOrderConfirmPopup();
+      handleSpokenOrderInput("yes confirm");
+    };
+
+    // Tap "Cancel" button — send "cancel" to John
+    window.cancelPendingOrder = function () {
+      hideOrderConfirmPopup();
+      speakText("No problem! What else can I get for you?", function () {
+        setOrbState("listening");
+        resetSilenceTimer();
+      });
+      handleSpokenOrderInput("cancel");
+    };
+
+    /* ---------------------------------------------------------
+       8. POST-ORDER KITCHEN FULFILLMENT & ORDER SUMMARY VIEW
+       --------------------------------------------------------- */
+    let currentFulfillmentOrderId = null;
+
+    function showOrderPreparation({ orderId, waitMinutes, total, items, pun }) {
+      currentFulfillmentOrderId = orderId;
+      const menuSection = document.getElementById('menuSection');
+      const fulfillmentSection = document.getElementById('fulfillmentSection');
+      const fulfillmentOrderId = document.getElementById('fulfillmentOrderId');
+      const fulfillmentHeading = document.getElementById('fulfillmentHeading');
+      const fulfillmentWaitTime = document.getElementById('fulfillmentWaitTime');
+      const fulfillmentItemsSummary = document.getElementById('fulfillmentItemsSummary');
+      const fulfillmentPunText = document.getElementById('fulfillmentPunText');
+      const stationCoffee = document.getElementById('stationCoffee');
+      const stationSandwich = document.getElementById('stationSandwich');
+
+      const summaryOrderId = document.getElementById('summaryOrderId');
+      const summaryItemsList = document.getElementById('summaryItemsList');
+      const summaryTotalAmount = document.getElementById('summaryTotalAmount');
+
+      if (!menuSection || !fulfillmentSection) return;
+
+      // Populate Order Summary breakdown card
+      if (summaryOrderId) summaryOrderId.textContent = "Order #" + orderId;
+
+      const itemsList = Array.isArray(items) ? items : [];
+      let calculatedTotal = 0;
+
+      if (summaryItemsList) {
+        summaryItemsList.innerHTML = '';
+        itemsList.forEach(item => {
+          const detailed = MENU_ITEMS_DETAILED.find(m => m.id === item.id || m.name.toLowerCase() === (item.name || '').toLowerCase()) || item;
+          const qty = item.qty || 1;
+          const price = item.price || detailed.price || 140;
+          const itemTotal = price * qty;
+          calculatedTotal += itemTotal;
+          const imgSrc = detailed.image || '/images/' + (detailed.id || 'cappuccino') + '.jpg';
+
+          const row = document.createElement('div');
+          row.className = 'summary-item-row';
+          row.innerHTML = '<div class="summary-item-left">' +
+            '<img src="' + imgSrc + '" alt="' + item.name + '" class="summary-item-thumb" onerror="this.src=\'/images/cappuccino.jpg\'">' +
+            '<div class="summary-item-info">' +
+              '<span class="summary-item-name">' + item.name + '</span>' +
+              '<span class="summary-item-qty">Qty: ' + qty + ' &bull; Rs. ' + price + ' each</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="summary-item-price">Rs. ' + itemTotal + '</div>';
+          summaryItemsList.appendChild(row);
+        });
+      }
+
+      const finalTotal = total || calculatedTotal;
+      if (summaryTotalAmount) {
+        summaryTotalAmount.textContent = "Rs. " + finalTotal;
+      }
+
+      // Smooth Pinterest-style transition: menu slides out, fulfillment slides in
+      menuSection.classList.add('stage-hidden');
+      menuSection.style.display = 'none';
+
+      fulfillmentSection.style.display = 'block';
+      fulfillmentSection.classList.add('stage-active');
+
+      if (fulfillmentOrderId) fulfillmentOrderId.textContent = "Order #" + orderId;
+      if (fulfillmentHeading) fulfillmentHeading.textContent = "Handcrafting Your Order";
+      if (fulfillmentWaitTime) fulfillmentWaitTime.textContent = "~" + (waitMinutes || 2) + " min" + (waitMinutes > 1 ? 's' : '');
+
+      // Check items to show coffee brewing, sandwich grilling, or both
+      let hasDrink = false;
+      let hasFood = false;
+
+      if (itemsList.length === 0) {
+        hasDrink = true;
+        hasFood = true;
+      } else {
+        itemsList.forEach(i => {
+          const nameLower = (i.name || '').toLowerCase();
+          if (i.isFood || nameLower.includes('sandwich') || nameLower.includes('toast') || nameLower.includes('pancake')) {
+            hasFood = true;
+          } else {
+            hasDrink = true;
+          }
+        });
+      }
+
+      if (stationCoffee) stationCoffee.style.display = hasDrink ? 'flex' : 'none';
+      if (stationSandwich) stationSandwich.style.display = hasFood ? 'flex' : 'none';
+
+      if (fulfillmentItemsSummary) {
+        if (itemsList.length > 0) {
+          const summaryStr = itemsList.map(i => (i.qty > 1 ? (i.qty + "x ") : "") + i.name).join(' & ');
+          fulfillmentItemsSummary.textContent = summaryStr;
+        } else {
+          fulfillmentItemsSummary.textContent = "Your handcrafted café treats";
+        }
+      }
+
+      if (fulfillmentPunText) {
+        fulfillmentPunText.textContent = pun ? ('"' + pun + '"') : '"Words cannot espresso how much you bean to this café!"';
+      }
+
+      fulfillmentSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showMenuAgain() {
+      const menuSection = document.getElementById('menuSection');
+      const fulfillmentSection = document.getElementById('fulfillmentSection');
+      if (fulfillmentSection) {
+        fulfillmentSection.classList.remove('stage-active');
+        fulfillmentSection.style.display = 'none';
+      }
+      if (menuSection) {
+        menuSection.classList.remove('stage-hidden');
+        menuSection.style.display = 'block';
+        menuSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    async function fetchMenuData() {
+      try {
+        const res = await fetch('/api/menu');
+        const data = await res.json();
+        if (data.success && data.items) {
+          renderMenu();
+        } else {
+          renderMenu();
+        }
+      } catch (err) {
+        renderMenu();
+      }
+    }
+
+    fetchMenuData();
+    renderOrderBoard();
+  </script>
+</body>
+</html>
