@@ -1727,6 +1727,7 @@
         if (transcript.length > 1) {
           if (isAwake) {
             showTranscriptBubble(transcript, isFinal);
+            resetSilenceTimer();
           } else if (isFinal) {
             showTranscriptBubble(`Heard: "${transcript}" — say "Hi Luma" or tap Listen`, true);
           }
@@ -1734,30 +1735,58 @@
 
         console.log('[Heard]:', lowerTranscript, isFinal ? '(final)' : '(interim)');
 
-        // Check for wake phrase if not currently awake (trigger on either interim or final match)
+        // Strip optional wake greeting prefix when spoken inline (e.g. "Hi Luma I want a cold brew")
+        function stripWakePrefix(text) {
+          return (text || '')
+            .replace(/^\s*(?:hi|hey|hello|helo|hai|ok|okay)?\s*(?:luma|luna|loma|leema|looma|numa|roma|ruma)[,!\s]*/i, '')
+            .trim();
+        }
+
+        // Handle speech whether awake or waking seamlessly on any real utterance
         if (!isAwake) {
           const matchedWake = alternatives.some(alt => matchesWakePhrase(alt));
           if (matchedWake && (Date.now() - lastWakeTimestamp > 2500)) {
             lastWakeTimestamp = Date.now();
-            wakeJohn();
+            const remainder = stripWakePrefix(transcript);
+            if (remainder.length >= 3) {
+              isAwake = true;
+              showMenuAgain();
+              resetSilenceTimer();
+              handleSpokenOrderInput(remainder.toLowerCase());
+            } else {
+              wakeJohn();
+            }
+            return;
+          }
+
+          // Even without the wake word, once mic is active, respond to any clear final phrase (2+ words)
+          if (isFinal && lowerTranscript.split(/\s+/).length >= 2) {
+            isAwake = true;
+            showMenuAgain();
+            resetSilenceTimer();
+            handleSpokenOrderInput(lowerTranscript);
           }
           return;
         }
 
-        // Only process final results for ordering
+        // Only process final results for ordering/conversation
         if (!isFinal || !lowerTranscript) return;
 
-        // Ignore echo of the wake phrase itself right after waking
-        if (matchesWakePhrase(lowerTranscript) && lowerTranscript.split(/\s+/).length <= 3) {
+        // If user says ONLY "Hi Luma" while already awake, reset timer cleanly
+        if (matchesWakePhrase(lowerTranscript) && stripWakePrefix(lowerTranscript).length === 0) {
           resetSilenceTimer();
           return;
         }
 
+        const cleanedInput = matchesWakePhrase(lowerTranscript)
+          ? (stripWakePrefix(lowerTranscript) || lowerTranscript)
+          : lowerTranscript;
+
         // Already awake: reset silence timer on voice activity
         resetSilenceTimer();
 
-        // Process order speech
-        handleSpokenOrderInput(lowerTranscript);
+        // Process whatever customer said through Luma's thinking agent
+        handleSpokenOrderInput(cleanedInput);
       };
 
       recognition.onerror = function (event) {
@@ -1771,6 +1800,8 @@
         } else if (event.error === 'audio-capture') {
           micPermissionBlocked = true;
           wakePromptLine.textContent = "No microphone detected — type below or tap any item";
+        } else if (event.error === 'language-not-supported' && recognition) {
+          recognition.lang = 'en-US';
         } else if (event.error === 'network') {
           wakePromptLine.textContent = "Voice network hiccup — retrying or type below";
         }
@@ -1797,6 +1828,7 @@
 
     function pauseSpeechRecognition() {
       isRecognitionPaused = true;
+      clearTimeout(silenceTimer);
       if (recognition && isRecognitionActive) {
         try {
           recognition.abort();
@@ -1830,10 +1862,18 @@
       ensureSpeechRecognitionRunning();
       if (isAwake) {
         setOrbState("listening");
+        resetSilenceTimer();
       } else {
         setOrbState("idle");
       }
     }
+
+    // Periodic watchdog so Chrome never silently drops continuous recognition mid-session
+    setInterval(() => {
+      if (hasUserInteracted && !isSpeaking && !isRecognitionPaused && !micPermissionBlocked && !isRecognitionActive) {
+        ensureSpeechRecognitionRunning();
+      }
+    }, 3000);
 
     async function requestMicAndStartRecognition() {
       if (!initSpeechRecognition() || !recognition) return false;
@@ -1962,10 +2002,11 @@
 
       speakText(greeting, function () {
         setOrbState("listening");
+        resetSilenceTimer();
       });
     }
 
-    // Return John to sleep / waiting for wake phrase
+    // Return Luma to sleep / waiting for wake phrase
     function sleepJohn() {
       isAwake = false;
       clearTimeout(silenceTimer);
@@ -1976,14 +2017,14 @@
       ensureSpeechRecognitionRunning();
     }
 
-    // 30 seconds of silence timer
+    // 120 seconds of inactivity while awake (paused while thinking/speaking)
     function resetSilenceTimer() {
       clearTimeout(silenceTimer);
       silenceTimer = setTimeout(() => {
-        if (isAwake) {
+        if (isAwake && !isSpeaking) {
           sleepJohn();
         }
-      }, 30000);
+      }, 120000);
     }
 
     // Debug Mode Check (?debug=1)
@@ -2059,6 +2100,7 @@
     // Process customer spoken request
     async function handleSpokenOrderInput(transcript) {
       hideTranscriptBubble();
+      clearTimeout(silenceTimer);
       setOrbState("thinking");
 
       try {
@@ -2092,9 +2134,11 @@
               items: data.items,
               pun: data.pun
             });
-            // Announce and then sleep so customer can say Hi John for another order
+            // Stay listening after confirmation in case customer wants to add anything or chat
+            wakePromptLine.textContent = "Order placed! Say anything else for another order";
             speakText(data.reply, function () {
-              sleepJohn();
+              setOrbState("listening");
+              resetSilenceTimer();
             });
 
           // AWAITING CONFIRMATION — show popup with order summary and Yes/Cancel buttons
@@ -2106,7 +2150,10 @@
             });
 
           } else {
-            // Recommendation, mood prompt, or out-of-stock suggestion
+            // Recommendation, mood prompt, cancellation, or out-of-stock suggestion
+            if (!data.pendingOrder) {
+              hideOrderConfirmPopup();
+            }
             wakePromptLine.textContent = data.reply;
             wakePromptLine.classList.add("active");
             speakText(data.reply, function () {
@@ -2574,7 +2621,8 @@
             pun: data.pun
           });
           speakText(data.spokenAnnouncement, function () {
-            sleepJohn();
+            setOrbState("listening");
+            resetSilenceTimer();
           });
         }
       } catch (err) {

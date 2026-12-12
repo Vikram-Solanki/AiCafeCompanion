@@ -12,6 +12,7 @@
  */
 
 import { recordAgentHandover } from '../services/activityLogger.js';
+import { callGemini } from '../services/geminiClient.js';
 
 // 1-Hour in-memory insights cache: cacheKey -> { insights, generatedAt }
 const insightsCache = new Map();
@@ -108,27 +109,26 @@ Provide your response in JSON format with:
 Format as valid JSON only:
 {"observations": ["..."], "suggestedAction": "..."}`;
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 250,
-          responseMimeType: "application/json"
-        }
-      })
+    const geminiRes = await callGemini({
+      apiKey,
+      preferredModel: modelName,
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.2,
+        maxOutputTokens: 250,
+        responseMimeType: "application/json"
+      }
     });
 
-    if (!response.ok) {
-      recordAgentHandover(`Owner Dashboard -> Insights Agent: Gemini HTTP ${response.status}. Using template fallback.`);
+    if (!geminiRes.ok) {
+      recordAgentHandover(`Owner Dashboard -> Insights Agent: Gemini ${geminiRes.error || geminiRes.status}. Using template fallback.`);
       return generateTemplateInsights(compactKpiPayload);
     }
 
-    const data = await response.json();
-    const raw = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '{}';
+    const raw = (geminiRes.text || '{}')
+      .replace(/```json/gi, '')
+      .replace(/```/g, '')
+      .trim();
     const parsed = JSON.parse(raw);
 
     const result = {

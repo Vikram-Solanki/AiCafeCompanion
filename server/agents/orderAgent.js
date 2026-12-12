@@ -5,6 +5,8 @@
  * quantity changes ("make it three"), cancellations, and menu variations.
  */
 
+import { callGemini } from '../services/geminiClient.js';
+
 const EXACT_MENU_NAMES = [
   "Cappuccino",
   "Signature Filter Coffee",
@@ -88,27 +90,23 @@ Rules:
 Customer sentence: "${userSentence}"`;
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName || 'gemini-1.5-flash'}:generateContent?key=${apiKey}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.1,
-          maxOutputTokens: 150,
-          responseMimeType: "application/json"
-        }
-      })
+    const result = await callGemini({
+      apiKey,
+      preferredModel: modelName || 'gemini-2.5-flash',
+      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 150,
+        responseMimeType: "application/json"
+      }
     });
 
-    if (!response.ok) {
-      console.warn(`[OrderAgent Gemini HTTP ${response.status}], using local fallback.`);
+    if (!result.ok) {
+      console.warn(`[OrderAgent Gemini ${result.error || result.status}], using local fallback.`);
       return parseOrderLocally(userSentence, logCallback);
     }
 
-    const data = await response.json();
-    let rawText = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || '{}';
+    let rawText = result.text || '{}';
     
     // Clean any accidental markdown code fence
     rawText = rawText.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -150,18 +148,18 @@ export function parseOrderLocally(userSentence, logCallback) {
   };
 
   const patterns = [
-    { name: "Masala Chai Latte", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:cups?\s+of\s+)?(?:masala\s+chai|chai\s+latte|chai|tea)\b/i },
-    { name: "Classic Cold Coffee", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:glasses?\s+of\s+)?(?:classic\s+cold\s+coffee|cold\s+coffee|iced\s+coffee)\b/i },
-    { name: "Classic Cold Brew", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:classic\s+cold\s+brew|cold\s+brew|iced\s+brew)\b/i },
-    { name: "Signature Filter Coffee", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:signature\s+filter\s+coffee|filter\s+coffee|kaapi)\b/i },
-    { name: "Americano / Espresso", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:americano|espresso|expresso|black\s+coffee)\b/i },
-    { name: "Classic Lemonade", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:classic\s+lemonade|lemonade|nimbu\s+paani)\b/i },
-    { name: "Paneer Tikka Sandwich", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:paneer\s+tikka\s+sandwich|paneer\s+sandwich|veg\s+sandwich)\b/i },
-    { name: "Tandoori Chicken Sandwich", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:tandoori\s+chicken\s+sandwich|chicken\s+sandwich|non\s*veg\s+sandwich)\b/i },
-    { name: "Classic Pancake", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:classic\s+pancake|pancakes?)\b/i },
-    { name: "Chilli Cheese Garlic Toast", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:chilli\s+cheese\s+garlic\s+toast|garlic\s+toast|chilli\s+cheese\s+toast|cheese\s+toast)\b/i },
-    { name: "Chicken and Cheese Toasties", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:chicken\s+and\s+cheese\s+toasties|chicken\s+toasties|toasties)\b/i },
-    { name: "Cappuccino", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|a|an)?\s*(?:cappuccino|capuccino)\b/i }
+    { name: "Masala Chai Latte", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:cups?\s+of\s+)?(?:masala\s+chai\s+lattes?|masala\s+chai|chai\s+lattes?|chais?|teas?)\b/i },
+    { name: "Classic Cold Coffee", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:glasses?\s+of\s+)?(?:classic\s+cold\s+coffees?|cold\s+coffees?|iced\s+coffees?)\b/i },
+    { name: "Classic Cold Brew", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:glasses?\s+of\s+)?(?:classic\s+cold\s+brews?|cold\s+brews?|iced\s+brews?)\b/i },
+    { name: "Signature Filter Coffee", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:cups?\s+of\s+)?(?:signature\s+filter\s+coffees?|filter\s+coffees?|kaapis?)\b/i },
+    { name: "Americano / Espresso", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:shots?\s+of\s+)?(?:americanos?|espressos?|expressos?|black\s+coffees?)\b/i },
+    { name: "Classic Lemonade", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:glasses?\s+of\s+)?(?:classic\s+lemonades?|lemonades?|nimbu\s+paani)\b/i },
+    { name: "Paneer Tikka Sandwich", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:paneer\s+tikka\s+sandwich(?:es)?|paneer\s+sandwich(?:es)?|paneer\s+tikka|paneer|veg\s+sandwich(?:es)?)\b/i },
+    { name: "Tandoori Chicken Sandwich", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:tandoori\s+chicken\s+sandwich(?:es)?|tandoori\s+sandwich(?:es)?|tandoori\s+chicken|tandoori|chicken\s+sandwich(?:es)?|non[\s-]*veg\s+sandwich(?:es)?)\b/i },
+    { name: "Classic Pancake", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:plates?\s+of\s+)?(?:classic\s+pancakes?|pancakes?)\b/i },
+    { name: "Chilli Cheese Garlic Toast", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:chilli\s+cheese\s+garlic\s+toasts?|chilli\s+cheese\s+toasts?|garlic\s+toasts?|chilli\s+cheese|cheese\s+toasts?)\b/i },
+    { name: "Chicken and Cheese Toasties", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:chicken\s+(?:and\s+)?cheese\s+toast(?:ie|y|ies)?|chicken\s+toast(?:ie|y|ies)?|cheese\s+toast(?:ie|y|ies)?|toasties)\b/i },
+    { name: "Cappuccino", regex: /\b(one|two|three|four|five|1|2|3|4|5|ek|do|teen|chaar|paanch|a|an)?\s*(?:cups?\s+of\s+)?(?:cappuccinos?|capuccinos?)\b/i }
   ];
 
   for (const p of patterns) {
