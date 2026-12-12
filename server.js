@@ -29,7 +29,7 @@ import {
 } from './server/middleware/auth.js';
 
 // Multi-Agent System
-import { handleCustomerMessage } from './server/agents/john.js';
+import { handleCustomerMessage } from './server/agents/luma.js';
 import { checkAndReserveStock } from './server/agents/inventoryAgent.js';
 import { estimateWait } from './server/agents/waitTimeAgent.js';
 import { getRandomPun } from './server/agents/entertainmentAgent.js';

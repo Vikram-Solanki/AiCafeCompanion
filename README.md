@@ -10,16 +10,16 @@ An autonomous, full-stack café kiosk and executive operations platform powered 
 ## ✨ Key Features
 
 ### 1. Customer Kiosk (`/`)
-- **Voice-Activated AI Barista ("Luma"):** Continuous Web Speech API listening (`en-IN` wake phrases: *"Hi Luma"*, *"Hey Luma"*, *"Hello Luma"*), live interim transcript feedback bubble, and spoken TTS replies with microphone auto-pause to avoid self-triggering.
-- **Confirmation-First Order Flow:** Multi-item spoken or tapped orders open an itemized summary modal (items, quantities, prices, total, estimated prep time) allowing customers to confirm, add more items, or cancel before stock is deducted.
-- **Mood-Based Discovery:** Handles indecisive requests (*"I'm not sure"*, *"something hot"*, *"something cold"*) with tailored in-stock suggestions.
-- **Real-Time Order Board & Kitchen View:** Live `Preparing` → `Ready` ticket queue, acoustic Web Audio API confirmation chime, and automated coffee/sandwich prep state transitions.
+- **Voice-Activated AI Barista ("Luma"):** Continuous Web Speech API listening (`en-IN` / `en-US` fallback) with quiet café standby (*"Hi Luma"*, *"Hey Luma"*, *"Hello Luma"* or tap **🎙 Listen**), live interim transcript bubble, accessible text-input fallback, and **barge-in interruption** with speaker-echo filtering so customers can interrupt Luma naturally mid-sentence.
+- **Confirmation-First Order Flow:** Multi-item spoken or tapped orders open an itemized summary modal (items, quantities, prices, total, estimated prep time) allowing customers to confirm, add/remove items, or cancel before stock is deducted.
+- **Mood, Category & Nutrition Intelligence:** Clarifies ambiguous requests (*"sandwich"*, *"toast"*, *"coffee"*), recommends in-stock hot/cold picks, and answers price, veg/non-veg, protein, calorie, and ingredient questions.
+- **Real-Time Order Board & Kitchen View:** Live `Preparing` → `Ready` ticket queue, acoustic Web Audio API confirmation chime, coffee/sandwich prep animations, coffee puns, and a quick **Back to Menu / Order More** button. After ordering, Luma returns to quiet standby after 12 seconds to keep café noise low.
 - **Strict Data Isolation:** Zero stock counts or revenue metrics are ever sent to or displayed on the customer kiosk.
 
 ### 2. Multi-Agent Backend (`/server/agents`)
 Requests flow through a coordinated orchestrator pipeline with deterministic fallbacks when offline or rate-limited:
-- **Luma Orchestrator (`john.js`):** Manages conversation state, per-visitor hourly rate limits, mood discovery, pending order merging/confirmation, and Gemini dialogue.
-- **Order Agent (`orderAgent.js`):** Structured JSON extraction via Gemini with a multi-item English/Hinglish local keyword fallback (`"ek chai"`, `"do cold coffee"`).
+- **Luma Orchestrator (`luma.js` + `services/geminiClient.js`):** Autonomous multi-turn Gemini reasoning (10-turn context window + automatic fallback across `gemini-2.5-flash` / `gemini-2.0-flash` / `gemini-1.5-flash`) managing conversation state, per-visitor rate limits, pending order edits, and natural dialogue.
+- **Order Agent (`orderAgent.js`):** Structured JSON extraction via Gemini with a multi-item English/Hinglish local parser (`"ek chai"`, `"do cold coffee"`, plurals, and partial names).
 - **Inventory Agent (`inventoryAgent.js`):** Validates stock before confirmation, performs atomic reservations on placement, and suggests same-category substitutes for sold-out items.
 - **Wait-Time Agent (`waitTimeAgent.js`):** Calculates dynamic prep estimates (`2 min` per beverage, `5 min` per food item, `+2 min` per order ahead in queue).
 - **Entertainment Agent (`entertainmentAgent.js`):** Serves non-repeating coffee puns while orders brew.
@@ -39,7 +39,7 @@ Requests flow through a coordinated orchestrator pipeline with deterministic fal
 ## 🛠 Tech Stack
 
 - **Backend:** Node.js (v20+, ESM), Express 5, `cookie-parser`, `dotenv`
-- **AI & Voice:** Google Gemini REST API (`gemini-1.5-flash`), Web Speech API (`SpeechRecognition` & `speechSynthesis`), Web Audio API
+- **AI & Voice:** Google Gemini REST API (`gemini-2.5-flash` / `gemini-2.0-flash` / `gemini-1.5-flash` fallback), Web Speech API (`SpeechRecognition` & `speechSynthesis`), Web Audio API
 - **Frontend & Charts:** Vanilla HTML/CSS/JS, Chart.js (served locally via `/vendor/chart.js`)
 - **Database:** Local JSON Store / Google Cloud Firestore (`@google-cloud/firestore`)
 

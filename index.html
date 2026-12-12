@@ -142,9 +142,9 @@
     }
 
     /* =========================================================
-       SECTION 2: JOHN'S HERO FIGURE & GOLDEN CREMA ORB
+       SECTION 2: LUMA'S HERO FIGURE & GOLDEN CREMA ORB
        ========================================================= */
-    .john-hero {
+    .luma-hero {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -155,7 +155,7 @@
       cursor: pointer;
     }
 
-    .john-figure {
+    .luma-figure {
       position: relative;
       width: 200px;
       height: 175px;
@@ -167,7 +167,7 @@
       will-change: transform;
     }
 
-    .john-figure.state-listening {
+    .luma-figure.state-listening {
       transform: translateY(-5px) scale(1.02);
     }
 
@@ -273,7 +273,7 @@
     }
 
     /* Barista Silhouette SVG */
-    .john-silhouette-svg {
+    .luma-silhouette-svg {
       width: 180px;
       height: 80px;
       position: relative;
@@ -307,22 +307,22 @@
       50% { transform: scale(1.08); }
     }
 
-    .john-figure.state-idle .pearl-core { animation: pearlIdleBreath 10s ease-in-out infinite; }
-    .john-figure.state-idle .pearl-blob { animation: blobSwirlSlow 12s ease-in-out infinite; }
+    .luma-figure.state-idle .pearl-core { animation: pearlIdleBreath 10s ease-in-out infinite; }
+    .luma-figure.state-idle .pearl-blob { animation: blobSwirlSlow 12s ease-in-out infinite; }
 
-    .john-figure.state-listening .pearl-core { animation: pearlIdleBreath 3s linear infinite; }
-    .john-figure.state-listening .pearl-sheen { transform: scale(1.06); border-color: var(--warm-amber); }
-    .john-figure.state-listening .pearl-aura { transform: scale(1.18); opacity: 0.95; }
-    .john-figure.state-listening .pearl-blob { animation: blobSwirlFast 3s linear infinite; }
-    .john-figure.state-listening .pearl-ripple:nth-child(1) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
-    .john-figure.state-listening .pearl-ripple:nth-child(2) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite 0.6s; }
-    .john-figure.state-listening .pearl-ripple:nth-child(3) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite 1.2s; }
+    .luma-figure.state-listening .pearl-core { animation: pearlIdleBreath 3s linear infinite; }
+    .luma-figure.state-listening .pearl-sheen { transform: scale(1.06); border-color: var(--warm-amber); }
+    .luma-figure.state-listening .pearl-aura { transform: scale(1.18); opacity: 0.95; }
+    .luma-figure.state-listening .pearl-blob { animation: blobSwirlFast 3s linear infinite; }
+    .luma-figure.state-listening .pearl-ripple:nth-child(1) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite; }
+    .luma-figure.state-listening .pearl-ripple:nth-child(2) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite 0.6s; }
+    .luma-figure.state-listening .pearl-ripple:nth-child(3) { animation: waterRipplePulse 1.8s cubic-bezier(0.2, 0.6, 0.35, 1) infinite 1.2s; }
 
-    .john-figure.state-thinking .pearl-core { filter: blur(8px) contrast(1.3); }
-    .john-figure.state-thinking .pearl-blob { animation: blobSwirlFast 1.4s linear infinite; }
+    .luma-figure.state-thinking .pearl-core { filter: blur(8px) contrast(1.3); }
+    .luma-figure.state-thinking .pearl-blob { animation: blobSwirlFast 1.4s linear infinite; }
 
-    .john-figure.state-speaking .pearl-core { animation: pearlSpeakingPulse 1.2s ease-in-out infinite; }
-    .john-figure.state-speaking .pearl-aura { transform: scale(1.22); opacity: 1; }
+    .luma-figure.state-speaking .pearl-core { animation: pearlSpeakingPulse 1.2s ease-in-out infinite; }
+    .luma-figure.state-speaking .pearl-aura { transform: scale(1.22); opacity: 1; }
 
     /* Identity Name */
     .hero-title {
@@ -1251,8 +1251,8 @@
   <div class="arch-container">
     <div class="arch-window">
 
-      <header class="john-hero" id="johnHeroArea" onclick="handleHeroTap()">
-        <div class="john-figure state-idle" id="johnFigure">
+      <header class="luma-hero" id="lumaHeroArea" onclick="handleHeroTap()">
+        <div class="luma-figure state-idle" id="lumaFigure">
           <!-- Pearl Orb Head -->
           <div class="pearl-head">
             <div class="pearl-ripple"></div>
@@ -1269,7 +1269,7 @@
           </div>
 
           <!-- Original Flat Barista Shoulders Silhouette -->
-          <svg class="john-silhouette-svg" viewBox="0 0 200 100" fill="none">
+          <svg class="luma-silhouette-svg" viewBox="0 0 200 100" fill="none">
             <!-- Torso / Apron Shoulders -->
             <path d="M100 12C85 12 76 22 65 30C40 46 15 62 0 100H200C185 62 160 46 135 30C124 22 115 12 100 12Z" fill="#1C4434"/>
             <!-- Elegant Apron V-Neck Strap -->
@@ -1679,10 +1679,10 @@
       if (!VALID_STATES.includes(state)) return;
       currentState = state;
 
-      const johnFigure = document.getElementById("johnFigure");
-      if (johnFigure) {
-        VALID_STATES.forEach(s => johnFigure.classList.remove(`state-${s}`));
-        johnFigure.classList.add(`state-${state}`);
+      const lumaFigure = document.getElementById("lumaFigure");
+      if (lumaFigure) {
+        VALID_STATES.forEach(s => lumaFigure.classList.remove(`state-${s}`));
+        lumaFigure.classList.add(`state-${state}`);
       }
 
       const micBtn = document.getElementById("lumaMicBtn");
@@ -1820,7 +1820,7 @@
               resetSilenceTimer();
               handleSpokenOrderInput(remainder.toLowerCase());
             } else {
-              wakeJohn();
+              wakeLuma();
             }
           }
           return;
@@ -1987,13 +1987,13 @@
 
       if (micPermissionBlocked) {
         requestMicAndStartRecognition().then(ok => {
-          if (ok && !isAwake) wakeJohn();
+          if (ok && !isAwake) wakeLuma();
         });
         return;
       }
 
       if (!isAwake) {
-        wakeJohn();
+        wakeLuma();
       } else {
         ensureSpeechRecognitionRunning();
         setOrbState("listening");
@@ -2007,7 +2007,7 @@
         window.handleFirstUserInteraction();
         if (SpeechRecognition) {
           setTimeout(() => {
-            if (!isAwake && !micPermissionBlocked) wakeJohn();
+            if (!isAwake && !micPermissionBlocked) wakeLuma();
           }, 300);
         }
         return;
@@ -2030,7 +2030,7 @@
       resetSilenceTimer();
 
       if (matchesWakePhrase(text) && text.split(/\s+/).length <= 3) {
-        wakeJohn();
+        wakeLuma();
         return;
       }
 
@@ -2042,8 +2042,8 @@
     // Track completed orders to greet appropriately on return wakeups
     let sessionOrderCount = 0;
 
-    // Wake John up
-    function wakeJohn() {
+    // Wake Luma up
+    function wakeLuma() {
       isAwake = true;
       resetSilenceTimer();
 
@@ -2065,7 +2065,7 @@
     }
 
     // Return Luma to quiet standby / waiting for "Hi Luma"
-    function sleepJohn() {
+    function sleepLuma() {
       isAwake = false;
       clearTimeout(silenceTimer);
       setOrbState("idle");
@@ -2080,7 +2080,7 @@
       clearTimeout(silenceTimer);
       silenceTimer = setTimeout(() => {
         if (isAwake && !isSpeaking) {
-          sleepJohn();
+          sleepLuma();
         }
       }, timeoutMs);
     }
@@ -2696,7 +2696,7 @@
        --------------------------------------------------------- */
     let confirmPopupEl = null;
 
-    function showOrderConfirmPopup(pendingOrder, johnReplyText) {
+    function showOrderConfirmPopup(pendingOrder, lumaReplyText) {
       // Remove any existing popup
       hideOrderConfirmPopup();
 
@@ -2767,7 +2767,7 @@
       confirmPopupEl = null;
     }
 
-    // Tap "Place Order" button — send "yes" to John
+    // Tap "Place Order" button — send "yes" to Luma
     window.confirmPendingOrder = function () {
       hideOrderConfirmPopup();
       handleSpokenOrderInput("yes confirm");
