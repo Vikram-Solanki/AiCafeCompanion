@@ -1,5 +1,5 @@
 /**
- * John's Autonomous Café - Menu Configuration & Pricing
+ * The Brew Room - Menu Configuration & Pricing
  * Master definitions for the 12 items across 5 categories.
  * Prices in Indian Rupees (INR) and prep times in minutes.
  */

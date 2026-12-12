@@ -1,5 +1,5 @@
 /**
- * Local File-based Data Store Adapter for John's Autonomous Café
+ * Local File-based Data Store Adapter for The Brew Room
  * Persists Menu, Stock, Orders, Restocks, and Order ID Sequence in a local JSON database.
  * File stored in /data/cafe_db.json (gitignored).
  */
@@ -42,8 +42,8 @@ function getDefaultDbState() {
 let dbCache = null;
 
 function readDb() {
-  if (process.env.NODE_ENV === 'production') {
-    throw new Error('Local JSON store is refused in production mode. Set DATA_STORE=firestore.');
+  if (process.env.REQUIRE_FIRESTORE === 'true') {
+    throw new Error('Local JSON store is disabled when REQUIRE_FIRESTORE=true. Set DATA_STORE=firestore.');
   }
 
   if (dbCache) return dbCache;

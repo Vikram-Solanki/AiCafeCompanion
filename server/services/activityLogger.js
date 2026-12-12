@@ -1,6 +1,6 @@
 /**
  * Centralized Agent Handover Activity Logger
- * Records handovers between John, Order Agent, Inventory Agent,
+ * Records handovers between Luma, Order Agent, Inventory Agent,
  * Wait-Time Agent, Entertainment Agent, and Insights Agent.
  * Shared by Kiosk (?debug=1) and Owner Dashboard (/owner).
  */
@@ -10,7 +10,7 @@ const activityLogs = [];
 
 /**
  * Record an agent handover with a formatted timestamp
- * @param {string} handoverMessage - e.g. "John -> Order Agent: parsed 2 Masala Chai Latte"
+ * @param {string} handoverMessage - e.g. "Luma -> Order Agent: parsed 2 Masala Chai Latte"
  */
 export function recordAgentHandover(handoverMessage) {
   const entry = {

@@ -1,9 +1,12 @@
 {
-  "name": "johns-autonomous-cafe",
+  "name": "ai-cafe-companion",
   "version": "1.0.0",
-  "description": "John's Autonomous Café - A fully staffless AI-powered café with moving rail delivery",
+  "description": "The Brew Room — Autonomous AI Café powered by Luma Voice Barista & Multi-Agent Express Backend",
   "type": "module",
   "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch --env-file-if-exists=.env server.js",
@@ -12,11 +15,12 @@
   },
   "keywords": [
     "autonomous-cafe",
-    "barista",
+    "ai-barista",
+    "multi-agent",
     "gemini",
-    "conveyor-rail"
+    "voice-kiosk"
   ],
-  "author": "Antigravity",
+  "author": "Vikram Solanki",
   "license": "ISC",
   "dependencies": {
     "@google-cloud/firestore": "^7.11.0",

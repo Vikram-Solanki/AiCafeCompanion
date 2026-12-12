@@ -1,5 +1,5 @@
 /**
- * Order Agent for John's Autonomous Café
+ * Order Agent for The Brew Room
  * Dedicated Gemini call that extracts ordered items into strict JSON.
  * Understands natural phrases, Hinglish ("ek chai", "do cold coffee"),
  * quantity changes ("make it three"), cancellations, and menu variations.
@@ -47,7 +47,7 @@ export async function parseOrderWithGemini(userSentence, apiKey, modelName, logC
     return parseOrderLocally(userSentence, logCallback);
   }
 
-  const prompt = `You are a specialist Order Parsing Agent for John's Autonomous Café.
+  const prompt = `You are a specialist Order Parsing Agent for The Brew Room.
 Extract ordered items from the customer sentence into structured JSON.
 
 The 12 EXACT menu names are:
@@ -121,7 +121,7 @@ Customer sentence: "${userSentence}"`;
 
     const logSummary = validItems.map(i => `${i.qty} ${i.name}`).join(', ');
     if (logCallback) {
-      logCallback(`John -> Order Agent: parsed ${logSummary || (parsed.unclear ? `unclear: "${parsed.unclear}"` : 'no items')}`);
+      logCallback(`Luma -> Order Agent: parsed ${logSummary || (parsed.unclear ? `unclear: "${parsed.unclear}"` : 'no items')}`);
     }
 
     return {
@@ -182,7 +182,7 @@ export function parseOrderLocally(userSentence, logCallback) {
 
   const logSummary = foundItems.map(i => `${i.qty} ${i.name}`).join(', ');
   if (logCallback) {
-    logCallback(`John -> Order Agent (Local): parsed ${logSummary || 'no items'}`);
+    logCallback(`Luma -> Order Agent (Local): parsed ${logSummary || 'no items'}`);
   }
 
   return {

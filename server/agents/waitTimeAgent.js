@@ -1,5 +1,5 @@
 /**
- * Wait-Time Agent for John's Autonomous Café
+ * Wait-Time Agent for The Brew Room
  * Plain JavaScript calculation: 2 minutes per drink, 5 per food item, plus 2 per order currently preparing.
  */
 
@@ -30,7 +30,7 @@ export function estimateWait(items, ordersAheadCount = 0, logCallback) {
   const breakdown = `${items.length} item(s) (${itemWait}m) + ${ordersAheadCount} order(s) ahead (${queueWait}m)`;
 
   if (logCallback) {
-    logCallback(`John -> Wait-Time Agent: estimated ${totalWaitMinutes} mins (${breakdown})`);
+    logCallback(`Luma -> Wait-Time Agent: estimated ${totalWaitMinutes} mins (${breakdown})`);
   }
 
   return {

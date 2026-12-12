@@ -14,7 +14,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Database & Menu Configuration
-import { db } from './server/db/index.js';
+import { db, ACTIVE_DATA_STORE } from './server/db/index.js';
+import { generateSampleData } from './server/db/seed.js';
 import { MENU_ITEMS } from './server/config/menuConfig.js';
 
 // Authentication & Security Middleware
@@ -75,15 +76,25 @@ app.get('/healthz', (req, res) => {
 });
 
 /* =========================================================
-   SECTION 1C: PRODUCTION DATA-STORE GUARD
-   In production the local JSON file store is disabled.
-   DATA_STORE must be "firestore" (or omitted, defaulting to "firestore").
+   SECTION 1C: DATA-STORE GUARD & AUTO-SEED FOR EPHEMERAL HOSTS
+   In strict Cloud Run mode (REQUIRE_FIRESTORE=true), local JSON is disabled.
+   On stateless free hosts (e.g. Render) using DATA_STORE=local, empty local
+   history is automatically seeded on startup so analytics stay populated.
    ========================================================= */
-if (IS_PRODUCTION) {
-  const activeStore = (process.env.DATA_STORE || 'firestore').toLowerCase().trim();
-  if (activeStore !== 'firestore') {
-    console.error('❌ FATAL: Local JSON store is not allowed in production. Set DATA_STORE=firestore in your environment.');
-    process.exit(1);
+if (process.env.REQUIRE_FIRESTORE === 'true' && ACTIVE_DATA_STORE !== 'firestore') {
+  console.error('❌ FATAL: Local JSON store is disabled when REQUIRE_FIRESTORE=true. Set DATA_STORE=firestore.');
+  process.exit(1);
+}
+
+async function ensureDemoDataSeeded() {
+  if (ACTIVE_DATA_STORE !== 'local' || process.env.AUTO_SEED === 'false') return;
+  try {
+    const existingOrders = await db.getOrders({ includeSample: true });
+    if (!existingOrders || existingOrders.length === 0) {
+      await generateSampleData();
+    }
+  } catch (err) {
+    console.warn('[Auto-Seed Warning]', err.message);
   }
 }
 
@@ -421,7 +432,7 @@ app.use((req, res) => {
   res.sendFile(indexPath);
 });
 
-// Start Express Server - listening on 0.0.0.0 and process.env.PORT (required for Cloud Run)
+// Start Express Server - listening on 0.0.0.0 and process.env.PORT (required for Render / Cloud Run)
 const HOST = '0.0.0.0';
 app.listen(PORT, HOST, () => {
   console.log(`☕ The Brew Room is open on http://${HOST}:${PORT} (port ${PORT})`);
@@ -430,4 +441,5 @@ app.listen(PORT, HOST, () => {
   if (!IS_PRODUCTION) {
     console.log(`🐞 Debug Agent Handover Log viewable at: http://localhost:${PORT}/?debug=1`);
   }
+  ensureDemoDataSeeded();
 });

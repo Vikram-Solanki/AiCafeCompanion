@@ -74,7 +74,7 @@ export async function handleCustomerMessage({
   // 1. Quota Guard: Check 20 requests per visitor per hour
   const rateLimitStatus = checkRateLimit(visitorKey);
   if (!rateLimitStatus.allowed) {
-    logActivity("John: Rate limit reached (20/hr). Shielding customer.");
+    logActivity("Luma: Rate limit reached (20/hr). Shielding customer.");
     return {
       reply: "I need a quick breather, please try again in a minute.",
       activityLogs
@@ -92,7 +92,7 @@ export async function handleCustomerMessage({
   const isIndecisive = /can'?t (figure out|decide)|don'?t know what|not sure what|what should i (get|order|have)|help me (choose|decide)|surprise me|suggest something|recommend something|confused/i.test(lowerMsg);
   
   if (isIndecisive) {
-    logActivity("John -> Mood Discovery: Customer is undecided. Inquiring about hot vs cold mood.");
+    logActivity("Luma -> Mood Discovery: Customer is undecided. Inquiring about hot vs cold mood.");
     const moodPrompt = "Are you in the mood for something hot to warm you up, or a refreshing cold beverage? And would you like a warm bite with that?";
     history.push({ role: "user", text: message });
     history.push({ role: "model", text: moodPrompt });
@@ -110,7 +110,7 @@ export async function handleCustomerMessage({
   const isSweetMood = /\b(sweet|dessert|sugar)\b/i.test(lowerMsg);
 
   if (isPureHotMood) {
-    logActivity("John -> Mood Recommendation: Hot beverage mood detected.");
+    logActivity("Luma -> Mood Recommendation: Hot beverage mood detected.");
     const recs = recommendInStock('hot', stockState, menuItems, logActivity);
     const replyText = recs.length > 0 
       ? `For something warm, I recommend our velvety ${recs.join(' or ')}. Would you like me to brew that for you?`
@@ -122,7 +122,7 @@ export async function handleCustomerMessage({
   }
 
   if (isPureColdMood) {
-    logActivity("John -> Mood Recommendation: Cold beverage mood detected.");
+    logActivity("Luma -> Mood Recommendation: Cold beverage mood detected.");
     const recs = recommendInStock('cold', stockState, menuItems, logActivity);
     const replyText = recs.length > 0 
       ? `For something chilled, our ${recs.join(' or ')} is wonderful! Which one sounds best to you?`
@@ -134,7 +134,7 @@ export async function handleCustomerMessage({
   }
 
   if (isFoodMood) {
-    logActivity("John -> Mood Recommendation: Food/Snack mood detected.");
+    logActivity("Luma -> Mood Recommendation: Food/Snack mood detected.");
     const recs = recommendInStock('food', stockState, menuItems, logActivity);
     const replyText = recs.length > 0
       ? `For a warm bite, our toasted ${recs.join(' or ')} is a café favorite! Shall I get that toasting?`
@@ -146,7 +146,7 @@ export async function handleCustomerMessage({
   }
 
   if (isSweetMood) {
-    logActivity("John -> Mood Recommendation: Sweet mood detected.");
+    logActivity("Luma -> Mood Recommendation: Sweet mood detected.");
     const replyText = "Our warm Classic Pancake served with golden syrup is delightfully sweet! Would you like a plate of pancakes?";
     history.push({ role: "user", text: message });
     history.push({ role: "model", text: replyText });
@@ -181,7 +181,7 @@ export async function handleCustomerMessage({
 
       // Place order in database queue
       const orderRecord = await placeOrderCallback(invResult.reserved, pending.waitMinutes);
-      logActivity(`John -> Confirmed & Placed order ${orderRecord.orderId} (wait: ${pending.waitMinutes} mins, ₹${pending.total})`);
+      logActivity(`Luma -> Confirmed & Placed order ${orderRecord.orderId} (wait: ${pending.waitMinutes} mins, ₹${pending.total})`);
 
       const coffeePun = getRandomPun(logActivity);
       const replyText = `Your order is confirmed! It's order ${orderRecord.orderId}, ready in about ${pending.waitMinutes} minute${pending.waitMinutes > 1 ? 's' : ''}. ${coffeePun}`;
@@ -204,7 +204,7 @@ export async function handleCustomerMessage({
 
     if (isCancelled) {
       pendingOrders.delete(sessionId);
-      logActivity("John -> Customer cancelled pending order.");
+      logActivity("Luma -> Customer cancelled pending order.");
       const replyText = "No problem at all! What would you like from the menu instead?";
 
       history.push({ role: "user", text: message });
@@ -260,7 +260,7 @@ export async function handleCustomerMessage({
         itemSummary: newSummary
       });
 
-      logActivity(`John -> Updated pending order to ${newSummary} (Total: ₹${newTotal}, Wait: ${newWait.waitMinutes} mins)`);
+      logActivity(`Luma -> Updated pending order to ${newSummary} (Total: ₹${newTotal}, Wait: ${newWait.waitMinutes} mins)`);
 
       const updatePrompt = `Added! You now have ${newSummary}. That comes to ₹${newTotal}, ready in about ${newWait.waitMinutes} minute${newWait.waitMinutes > 1 ? 's' : ''}. Shall I place this order for you, or would you like to add anything else?`;
 
@@ -325,7 +325,7 @@ export async function handleCustomerMessage({
       itemSummary: itemNames
     });
 
-    logActivity(`John -> Order pending confirmation: ${itemNames} (Total: ₹${totalPrice}, Wait: ${waitResult.waitMinutes} mins)`);
+    logActivity(`Luma -> Order pending confirmation: ${itemNames} (Total: ₹${totalPrice}, Wait: ${waitResult.waitMinutes} mins)`);
 
     const confirmReply = `I have ${itemNames} for a total of ₹${totalPrice}, ready in about ${waitResult.waitMinutes} minute${waitResult.waitMinutes > 1 ? 's' : ''}. Shall I place this order, or would you like to add anything else?`;
 
@@ -374,7 +374,7 @@ export async function handleCustomerMessage({
  */
 async function queryGeminiOrchestrator(userMessage, history, apiKey, modelName, logActivity) {
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
-    logActivity("John: Offline mode, using local barista response.");
+    logActivity("Luma: Offline mode, using local barista response.");
     return localBaristaFallback(userMessage);
   }
 
@@ -398,7 +398,7 @@ Rules:
 
   try {
     const activeModel = modelName || 'gemini-1.5-flash';
-    logActivity(`John -> Gemini Orchestrator (${activeModel})`);
+    logActivity(`Luma -> Gemini Orchestrator (${activeModel})`);
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${activeModel}:generateContent?key=${apiKey}`;
     const response = await fetch(url, {
@@ -414,12 +414,12 @@ Rules:
     });
 
     if (response.status === 429) {
-      logActivity("John: Gemini 429 Rate-limit encountered. Using friendly breather message.");
+      logActivity("Luma: Gemini 429 Rate-limit encountered. Using friendly breather message.");
       return "I need a quick breather, please try again in a minute.";
     }
 
     if (!response.ok) {
-      logActivity(`John: Gemini HTTP ${response.status}. Using fallback.`);
+      logActivity(`Luma: Gemini HTTP ${response.status}. Using fallback.`);
       return localBaristaFallback(userMessage);
     }
 
@@ -428,7 +428,7 @@ Rules:
 
     return replyText || localBaristaFallback(userMessage);
   } catch (err) {
-    logActivity(`John: Network/API error (${err.message}). Using fallback.`);
+    logActivity(`Luma: Network/API error (${err.message}). Using fallback.`);
     return localBaristaFallback(userMessage);
   }
 }

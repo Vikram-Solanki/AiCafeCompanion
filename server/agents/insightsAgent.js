@@ -1,5 +1,5 @@
 /**
- * Insights Agent for John's Autonomous Café Owner Dashboard
+ * Insights Agent for The Brew Room Owner Dashboard
  * Powered by Gemini on the server-side.
  * Takes a compact JSON summary of pre-calculated KPIs (never raw orders)
  * and generates 3-5 concise plain-English business observations plus 1 high-impact action.
@@ -97,7 +97,7 @@ export async function generateOwnerInsights(kpiSummary, {
     recordAgentHandover(`Owner Dashboard -> Insights Agent: requested AI analysis from Gemini (${modelName})`);
     incrementDailyCalls();
 
-    const prompt = `You are the executive AI business analyst for "John's Autonomous Café".
+    const prompt = `You are the executive AI business analyst for "The Brew Room".
 Analyze this compact café KPI summary for the selected period:
 ${JSON.stringify(compactKpiPayload, null, 2)}
 

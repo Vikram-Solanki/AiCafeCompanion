@@ -1,5 +1,5 @@
 /**
- * Entertainment Agent for John's Autonomous Café
+ * Entertainment Agent for The Brew Room
  * Serves 25 curated coffee puns without repeating twice in a row.
  * (Riddles have been completely removed per design requirement).
  */
@@ -71,7 +71,7 @@ export function getRandomPun(logCallback) {
   const chosenPun = punsList[newIndex];
 
   if (logCallback) {
-    logCallback(`John -> Entertainment Agent: served pun #${newIndex + 1}: "${chosenPun}"`);
+    logCallback(`Luma -> Entertainment Agent: served pun #${newIndex + 1}: "${chosenPun}"`);
   }
 
   return chosenPun;

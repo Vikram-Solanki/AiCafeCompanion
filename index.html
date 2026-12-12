@@ -355,6 +355,68 @@
       box-shadow: 0 4px 14px rgba(45, 26, 18, 0.25);
     }
 
+    /* Quick Voice / Text Assistant Bar (keeps working even if mic is blocked or unsupported) */
+    .luma-input-bar {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #FAF6F0;
+      border: 1.5px solid rgba(212, 163, 115, 0.55);
+      border-radius: 999px;
+      padding: 4px 6px 4px 14px;
+      box-shadow: 0 4px 14px rgba(36, 20, 11, 0.08);
+      max-width: 92vw;
+      width: 390px;
+    }
+
+    .luma-input-bar input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--espresso-dark);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .luma-input-bar input::placeholder {
+      color: var(--espresso-muted);
+      opacity: 0.8;
+    }
+
+    .luma-mic-btn,
+    .luma-send-btn {
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .luma-mic-btn {
+      background: #EFE4D6;
+      color: var(--espresso-dark);
+    }
+
+    .luma-mic-btn.listening {
+      background: #D4A373;
+      color: #1A0A00;
+    }
+
+    .luma-send-btn {
+      background: var(--espresso-dark);
+      color: #FAF7F2;
+    }
+
+    .luma-mic-btn:hover,
+    .luma-send-btn:hover {
+      opacity: 0.92;
+      transform: scale(1.03);
+    }
+
     /* =========================================================
        SECTION 3: COMPACT ORDER BOARD (PREPARING & READY)
        ========================================================= */
@@ -1189,7 +1251,7 @@
   <div class="arch-container">
     <div class="arch-window">
 
-      <header class="john-hero" id="johnHeroArea" onclick="handleFirstUserInteraction()">
+      <header class="john-hero" id="johnHeroArea" onclick="handleHeroTap()">
         <div class="john-figure state-idle" id="johnFigure">
           <!-- Pearl Orb Head -->
           <div class="pearl-head">
@@ -1220,7 +1282,14 @@
         <div style="font-size:11px;letter-spacing:0.18em;text-transform:uppercase;color:rgba(212,163,115,0.65);margin-top:-6px;margin-bottom:4px;font-weight:600;">The Brew Room</div>
 
         <!-- One Calm Line of Wake Text -->
-        <p class="wake-prompt-line" id="wakePromptLine">Tap once to wake the café, then just say 'Hi Luma'</p>
+        <p class="wake-prompt-line" id="wakePromptLine">Tap Luma or press 🎙, then say 'Hi Luma'</p>
+
+        <!-- Accessible Voice + Text Bar for all browsers & devices -->
+        <form class="luma-input-bar" id="lumaInputBar" onclick="event.stopPropagation()" onsubmit="handleTypedLumaSubmit(event)">
+          <input type="text" id="lumaTextInput" placeholder="Say 'Hi Luma' or type your order..." autocomplete="off">
+          <button type="button" class="luma-mic-btn" id="lumaMicBtn" onclick="handleMicButtonTap(event)" title="Tap to wake Luma & listen">🎙 Listen</button>
+          <button type="submit" class="luma-send-btn">Send</button>
+        </form>
       </header>
 
       <!-- =========================================================
@@ -1470,7 +1539,10 @@
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    // Speak text aloud using John's voice
+    // Speak text aloud using Luma's voice (with Chromium onend safety timeout)
+    let activeSpeechWatchdog = null;
+    window.__activeUtterance = null;
+
     function speakText(text, callback) {
       if (!('speechSynthesis' in window)) {
         console.warn('Speech synthesis not supported in this browser.');
@@ -1481,17 +1553,31 @@
       // Voice only starts after first user tap
       if (!hasUserInteracted) {
         console.warn('Speech deferred: awaiting first user tap.');
+        if (callback) callback();
         return;
       }
 
       try {
-        // (c) Cancel any speech in progress before speaking
-        window.speechSynthesis.cancel();
-
-        // (e) Pause microphone while John speaks so he doesn't hear himself
+        clearTimeout(activeSpeechWatchdog);
+        // Pause microphone while Luma speaks so she doesn't hear herself
         pauseSpeechRecognition();
 
+        // Cancel any previous utterance, then wait 60ms to avoid Chrome's cancel+speak silent drop bug
+        window.speechSynthesis.cancel();
+
+        let hasFinished = false;
+        function finishSpeaking() {
+          if (hasFinished) return;
+          hasFinished = true;
+          clearTimeout(activeSpeechWatchdog);
+          isSpeaking = false;
+          window.__activeUtterance = null;
+          resumeSpeechRecognition();
+          if (callback) callback();
+        }
+
         const utterance = new SpeechSynthesisUtterance(text);
+        window.__activeUtterance = utterance;
         if (chosenVoice) {
           utterance.voice = chosenVoice;
         }
@@ -1504,29 +1590,35 @@
         };
 
         utterance.onend = function () {
-          isSpeaking = false;
-          // Resume microphone after speaking concludes
-          resumeSpeechRecognition();
-          if (callback) callback();
+          finishSpeaking();
         };
 
-        // (d) Log any speech error to console
         utterance.onerror = function (event) {
-          isSpeaking = false;
-          console.error('[SpeechSynthesis Error]', event.error);
-          resumeSpeechRecognition();
-          if (callback) callback();
+          console.warn('[SpeechSynthesis Notice]', event.error);
+          finishSpeaking();
         };
 
-        window.speechSynthesis.speak(utterance);
+        // Safety watchdog: guarantees mic resumes even if browser fails to fire utterance.onend
+        const fallbackMs = Math.min(14000, Math.max(4000, (text || '').length * 95));
+        activeSpeechWatchdog = setTimeout(finishSpeaking, fallbackMs);
+
+        setTimeout(() => {
+          if (!hasFinished) {
+            isSpeaking = true;
+            setOrbState("speaking");
+            window.speechSynthesis.speak(utterance);
+          }
+        }, 60);
       } catch (err) {
         console.error('[Speech Error]', err);
+        isSpeaking = false;
         resumeSpeechRecognition();
+        if (callback) callback();
       }
     }
 
     /* ---------------------------------------------------------
-       4. JOHN'S ORB & FIGURE STATE CONTROLLER (NO BUTTONS/LABELS)
+       4. LUMA'S ORB & FIGURE STATE CONTROLLER
        --------------------------------------------------------- */
     const VALID_STATES = ["idle", "listening", "thinking", "speaking"];
     let currentState = "idle";
@@ -1536,10 +1628,16 @@
       currentState = state;
 
       const johnFigure = document.getElementById("johnFigure");
-      if (!johnFigure) return;
+      if (johnFigure) {
+        VALID_STATES.forEach(s => johnFigure.classList.remove(`state-${s}`));
+        johnFigure.classList.add(`state-${state}`);
+      }
 
-      VALID_STATES.forEach(s => johnFigure.classList.remove(`state-${s}`));
-      johnFigure.classList.add(`state-${state}`);
+      const micBtn = document.getElementById("lumaMicBtn");
+      if (micBtn) {
+        micBtn.classList.toggle('listening', state === 'listening' || isAwake);
+        micBtn.textContent = (state === 'listening' || isAwake) ? '🎙 Listening' : '🎙 Listen';
+      }
     }
 
     /* ---------------------------------------------------------
@@ -1550,9 +1648,12 @@
     let isAwake = false;
     let silenceTimer = null;
     let isRecognitionPaused = false;
+    let isRecognitionActive = false;
+    let micPermissionBlocked = false;
+    let lastWakeTimestamp = 0;
     const wakePromptLine = document.getElementById("wakePromptLine");
 
-    // Live transcript bubble element (shows what John heard in real-time)
+    // Live transcript bubble element (shows what Luma heard in real-time)
     let transcriptBubble = null;
     let transcriptBubbleTimer = null;
 
@@ -1560,7 +1661,7 @@
       if (!transcriptBubble) {
         transcriptBubble = document.createElement('div');
         transcriptBubble.id = 'transcriptBubble';
-        transcriptBubble.style.cssText = 'position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(36,20,11,0.88);color:#FAF7F2;padding:8px 20px;border-radius:24px;font-size:14px;font-family:inherit;letter-spacing:0.01em;z-index:9999;pointer-events:none;transition:opacity 0.3s;max-width:80vw;text-align:center;backdrop-filter:blur(6px);';
+        transcriptBubble.style.cssText = 'position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:rgba(36,20,11,0.92);color:#FAF7F2;padding:8px 20px;border-radius:24px;font-size:14px;font-family:inherit;letter-spacing:0.01em;z-index:9999;pointer-events:none;transition:opacity 0.3s;max-width:82vw;text-align:center;backdrop-filter:blur(6px);border:1px solid rgba(212,163,115,0.45);';
         document.body.appendChild(transcriptBubble);
       }
       clearTimeout(transcriptBubbleTimer);
@@ -1569,7 +1670,7 @@
       if (isFinal) {
         transcriptBubbleTimer = setTimeout(() => {
           if (transcriptBubble) transcriptBubble.style.opacity = '0';
-        }, 2000);
+        }, 2200);
       }
     }
 
@@ -1577,47 +1678,80 @@
       if (transcriptBubble) transcriptBubble.style.opacity = '0';
     }
 
+    // Forgiving wake phrase matcher (handles speech-to-text variants like Luna / Loma / Leema)
+    function matchesWakePhrase(text) {
+      const t = (text || '').toLowerCase().trim();
+      return (
+        /\b(hi|hey|hello|helo|hai|ok|okay)\s+(luma|luna|loma|leema|looma|numa|roma|ruma)\b/.test(t) ||
+        /\b(luma|luna|loma)\b/.test(t)
+      );
+    }
+
     function initSpeechRecognition() {
       if (!SpeechRecognition) {
-        console.warn('Speech recognition not available.');
-        wakePromptLine.textContent = "Tap any menu card to order";
-        return;
+        console.warn('Speech recognition not available in this browser.');
+        wakePromptLine.textContent = "Voice unavailable in this browser — type below or tap any menu card";
+        return false;
       }
+
+      if (recognition) return true;
 
       recognition = new SpeechRecognition();
       recognition.lang = 'en-IN';
       recognition.continuous = true;
       recognition.interimResults = true;
+      recognition.maxAlternatives = 3;
+
+      recognition.onstart = function () {
+        isRecognitionActive = true;
+        micPermissionBlocked = false;
+        console.log('[SpeechRecognition] Active and listening');
+      };
 
       recognition.onresult = function (event) {
         if (isSpeaking || isRecognitionPaused) return;
 
         const results = event.results;
         const lastResult = results[results.length - 1];
-        const transcript = lastResult[0].transcript.trim();
         const isFinal = lastResult.isFinal;
 
-        // Show live transcript bubble while awake
-        if (isAwake && transcript.length > 1) {
-          showTranscriptBubble(transcript, isFinal);
+        // Collect all recognition alternatives to improve wake phrase reliability
+        const alternatives = [];
+        for (let i = 0; i < lastResult.length; i++) {
+          alternatives.push(lastResult[i].transcript.trim());
+        }
+        const transcript = alternatives[0] || '';
+        const lowerTranscript = transcript.toLowerCase();
+
+        // Always show live transcript feedback when something is heard so user knows mic is alive
+        if (transcript.length > 1) {
+          if (isAwake) {
+            showTranscriptBubble(transcript, isFinal);
+          } else if (isFinal) {
+            showTranscriptBubble(`Heard: "${transcript}" — say "Hi Luma" or tap Listen`, true);
+          }
         }
 
-        const lowerTranscript = transcript.toLowerCase();
         console.log('[Heard]:', lowerTranscript, isFinal ? '(final)' : '(interim)');
 
-        // Check for wake phrase if not currently awake (only on final results)
+        // Check for wake phrase if not currently awake (trigger on either interim or final match)
         if (!isAwake) {
-          if (isFinal) {
-            const isWakeMatch = lowerTranscript.includes("hi luma") || lowerTranscript.includes("hey luma") || lowerTranscript.includes("hello luma");
-            if (isWakeMatch) {
-              wakeJohn();
-            }
+          const matchedWake = alternatives.some(alt => matchesWakePhrase(alt));
+          if (matchedWake && (Date.now() - lastWakeTimestamp > 2500)) {
+            lastWakeTimestamp = Date.now();
+            wakeJohn();
           }
           return;
         }
 
         // Only process final results for ordering
-        if (!isFinal) return;
+        if (!isFinal || !lowerTranscript) return;
+
+        // Ignore echo of the wake phrase itself right after waking
+        if (matchesWakePhrase(lowerTranscript) && lowerTranscript.split(/\s+/).length <= 3) {
+          resetSilenceTimer();
+          return;
+        }
 
         // Already awake: reset silence timer on voice activity
         resetSilenceTimer();
@@ -1627,24 +1761,43 @@
       };
 
       recognition.onerror = function (event) {
+        isRecognitionActive = false;
         console.warn('[SpeechRecognition Notice]', event.error);
+
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          micPermissionBlocked = true;
+          wakePromptLine.textContent = "Mic blocked — allow mic permission in address bar or type below";
+          wakePromptLine.classList.remove("active");
+        } else if (event.error === 'audio-capture') {
+          micPermissionBlocked = true;
+          wakePromptLine.textContent = "No microphone detected — type below or tap any item";
+        } else if (event.error === 'network') {
+          wakePromptLine.textContent = "Voice network hiccup — retrying or type below";
+        }
       };
 
       recognition.onend = function () {
-        // Automatically restart speech recognition in continuous mode
-        if (hasUserInteracted && !isRecognitionPaused) {
-          try {
-            recognition.start();
-          } catch (e) {
-            // Already active
-          }
+        isRecognitionActive = false;
+        // Automatically restart speech recognition in continuous mode unless paused or blocked
+        if (hasUserInteracted && !isRecognitionPaused && !isSpeaking && !micPermissionBlocked) {
+          setTimeout(() => {
+            if (!isRecognitionPaused && !isSpeaking && !isRecognitionActive && !micPermissionBlocked) {
+              try {
+                recognition.start();
+              } catch (e) {
+                // Already starting
+              }
+            }
+          }, 250);
         }
       };
+
+      return true;
     }
 
     function pauseSpeechRecognition() {
       isRecognitionPaused = true;
-      if (recognition) {
+      if (recognition && isRecognitionActive) {
         try {
           recognition.abort();
         } catch (e) {}
@@ -1652,17 +1805,24 @@
     }
 
     function ensureSpeechRecognitionRunning() {
-      if (!recognition || !hasUserInteracted) return;
+      if (!hasUserInteracted || micPermissionBlocked) return;
+      if (!initSpeechRecognition() || !recognition) return;
+
       isRecognitionPaused = false;
       setTimeout(() => {
-        if (!isSpeaking) {
+        if (!isSpeaking && !isRecognitionPaused && !isRecognitionActive && !micPermissionBlocked) {
           try {
             recognition.start();
           } catch (e) {
-            // If already active or starting, browser handles it safely
+            // If abort() is still settling, retry once shortly after
+            setTimeout(() => {
+              if (!isSpeaking && !isRecognitionPaused && !isRecognitionActive && !micPermissionBlocked) {
+                try { recognition.start(); } catch (err) {}
+              }
+            }, 400);
           }
         }
-      }, 180);
+      }, 220);
     }
 
     function resumeSpeechRecognition() {
@@ -1675,29 +1835,110 @@
       }
     }
 
-    // Handle First User Tap (Satisfies browser audio autoplay requirement)
+    async function requestMicAndStartRecognition() {
+      if (!initSpeechRecognition() || !recognition) return false;
+
+      // Request explicit browser mic permission on HTTPS so SpeechRecognition doesn't fail silently
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(track => track.stop());
+          micPermissionBlocked = false;
+        } catch (err) {
+          console.warn('[Mic Permission Error]', err.name, err.message);
+          micPermissionBlocked = true;
+          wakePromptLine.textContent = "Mic permission denied — allow mic in browser bar or type below";
+          return false;
+        }
+      }
+
+      ensureSpeechRecognitionRunning();
+      return true;
+    }
+
+    // Handle First User Tap (Satisfies browser audio & mic permission requirements)
     window.handleFirstUserInteraction = function () {
       if (hasUserInteracted) return;
       hasUserInteracted = true;
 
       // Unlock speechSynthesis
       if ('speechSynthesis' in window) {
-        const unlockUtterance = new SpeechSynthesisUtterance('');
-        window.speechSynthesis.speak(unlockUtterance);
+        try {
+          const unlockUtterance = new SpeechSynthesisUtterance('');
+          window.speechSynthesis.speak(unlockUtterance);
+        } catch (e) {}
       }
 
-      // Start recognition
-      if (!recognition) {
-        initSpeechRecognition();
-      }
-
-      try {
-        recognition.start();
-        wakePromptLine.textContent = "Listening... say 'Hi Luma' to begin";
+      if (SpeechRecognition) {
+        wakePromptLine.textContent = "Starting mic... say 'Hi Luma' to begin";
         wakePromptLine.classList.add("active");
-      } catch (err) {
-        console.warn('Recognition start info:', err);
+        requestMicAndStartRecognition().then(ok => {
+          if (ok && !isAwake) {
+            wakePromptLine.textContent = "Listening... say 'Hi Luma' (or tap Luma)";
+            wakePromptLine.classList.add("active");
+          }
+        });
+      } else {
+        wakePromptLine.textContent = "Type your order below or tap any menu card";
       }
+    };
+
+    // Tapping Luma's orb or Listen button wakes Luma immediately if already unlocked
+    window.handleHeroTap = function () {
+      if (!hasUserInteracted) {
+        window.handleFirstUserInteraction();
+        if (SpeechRecognition) {
+          // Also wake Luma directly on explicit orb tap so customer can talk immediately
+          setTimeout(() => {
+            if (!isAwake && !micPermissionBlocked) wakeJohn();
+          }, 350);
+        }
+        return;
+      }
+
+      if (micPermissionBlocked) {
+        requestMicAndStartRecognition().then(ok => {
+          if (ok && !isAwake) wakeJohn();
+        });
+        return;
+      }
+
+      if (!isAwake) {
+        wakeJohn();
+      } else {
+        ensureSpeechRecognitionRunning();
+        setOrbState("listening");
+        resetSilenceTimer();
+      }
+    };
+
+    window.handleMicButtonTap = function (e) {
+      if (e) e.stopPropagation();
+      window.handleHeroTap();
+    };
+
+    window.handleTypedLumaSubmit = function (e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById("lumaTextInput");
+      if (!input) return;
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = '';
+      if (!hasUserInteracted) {
+        hasUserInteracted = true;
+      }
+      isAwake = true;
+      resetSilenceTimer();
+
+      if (matchesWakePhrase(text) && text.split(/\s+/).length <= 3) {
+        wakeJohn();
+        return;
+      }
+
+      wakePromptLine.textContent = "Luma is responding...";
+      wakePromptLine.classList.add("active");
+      handleSpokenOrderInput(text);
     };
 
     // Track completed orders to greet appropriately on return wakeups
@@ -1866,6 +2107,8 @@
 
           } else {
             // Recommendation, mood prompt, or out-of-stock suggestion
+            wakePromptLine.textContent = data.reply;
+            wakePromptLine.classList.add("active");
             speakText(data.reply, function () {
               setOrbState("listening");
               resetSilenceTimer();
@@ -2421,13 +2664,9 @@
       handleSpokenOrderInput("yes confirm");
     };
 
-    // Tap "Cancel" button — send "cancel" to John
+    // Tap "Cancel" button — send "cancel" to Luma
     window.cancelPendingOrder = function () {
       hideOrderConfirmPopup();
-      speakText("No problem! What else can I get for you?", function () {
-        setOrbState("listening");
-        resetSilenceTimer();
-      });
       handleSpokenOrderInput("cancel");
     };
 

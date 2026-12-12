@@ -1,5 +1,5 @@
 /**
- * Google Cloud Firestore Data Store Adapter for John's Autonomous Café
+ * Google Cloud Firestore Data Store Adapter for The Brew Room
  * Ready to use once Google Cloud credentials are added to the environment.
  * Implements the exact same collection interface as localStore.
  */

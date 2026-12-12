@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: the-brew-room
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_STORE
+        value: local
+      - key: GEMINI_MODEL
+        value: gemini-1.5-flash
+      - key: DAILY_GEMINI_CAP
+        value: "100"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: OWNER_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

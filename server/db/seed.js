@@ -1,5 +1,5 @@
 /**
- * Deterministic Sample History Generator for John's Autonomous Café
+ * Deterministic Sample History Generator for The Brew Room
  * Generates ~12 months of realistic café order history (is_sample = true)
  * using a seeded PRNG for 100% reproducible data.
  * 
@@ -9,11 +9,11 @@
 
 import { localStore } from './localStore.js';
 import { firestoreStore } from './firestoreStore.js';
-import { db } from './index.js';
+import { ACTIVE_DATA_STORE } from './index.js';
 import { MENU_ITEMS } from '../config/menuConfig.js';
 
 // Determine active data store
-const activeStoreType = (process.env.DATA_STORE || (process.env.NODE_ENV === 'production' ? 'firestore' : 'local')).toLowerCase().trim();
+const activeStoreType = ACTIVE_DATA_STORE;
 
 // Seeded PRNG (Mulberry32) for repeatable data generation
 function createPrng(seed) {
@@ -269,16 +269,6 @@ export async function resetSampleData() {
     const removed = await localStore.clearSampleOrders();
     console.log(`✅ Removed ${removed} sample orders locally. Real live orders and stock preserved.`);
     return removed;
-  }
-}
-
-// CLI Execution check
-if (process.argv[1]?.endsWith('seed.js')) {
-  const isReset = process.argv.includes('--reset');
-  if (isReset) {
-    resetSampleData().then(() => process.exit(0)).catch(err => { console.error(err); process.exit(1); });
-  } else {
-    generateSampleData().then(() => process.exit(0)).catch(err => { console.error(err); process.exit(1); });
   }
 }
 

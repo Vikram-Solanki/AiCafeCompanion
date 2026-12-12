@@ -1,5 +1,5 @@
 /**
- * Analytics Calculation Service for John's Autonomous Café Owner Dashboard
+ * Analytics Calculation Service for The Brew Room Owner Dashboard
  * Performs high-performance, deterministic calculations over real and sample orders.
  * Computes KPIs, comparisons with previous equivalent periods, trend lines,
  * product rankings, demand heatmaps, tomorrow's expected demand, and service metrics.

@@ -13,6 +13,7 @@ data/
 # Dependencies
 node_modules/
 
-# OS and Log files
+# OS, Logs, and Export Bundles
 .DS_Store
 *.log
+*-bundle.txt

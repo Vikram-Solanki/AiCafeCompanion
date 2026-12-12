@@ -1,5 +1,5 @@
 /**
- * Inventory Agent for John's Autonomous Café
+ * Inventory Agent for The Brew Room
  * Plain JavaScript: checks and reserves server stock, refuses sold-out items,
  * and finds up to 2 available in-stock substitutes within the same category.
  */
@@ -133,7 +133,7 @@ export function checkAndReserveStock(items, stockState, menuItems, logCallback) 
   if (rejected.length > 0) {
     const rejectedNames = rejected.map(r => r.name).join(", ");
     if (logCallback) {
-      logCallback(`John -> Inventory Agent: refused sold-out item(s): ${rejectedNames}`);
+      logCallback(`Luma -> Inventory Agent: refused sold-out item(s): ${rejectedNames}`);
     }
     return {
       success: false,
@@ -150,7 +150,7 @@ export function checkAndReserveStock(items, stockState, menuItems, logCallback) 
 
   const reservedSummary = reserved.map(r => `${r.qty} ${r.name}`).join(", ");
   if (logCallback) {
-    logCallback(`John -> Inventory Agent: successfully reserved ${reservedSummary}`);
+    logCallback(`Luma -> Inventory Agent: successfully reserved ${reservedSummary}`);
   }
 
   return {
@@ -181,7 +181,7 @@ export function recommendInStock(preference, stockState, menuItems, logCallback)
   const recommendations = matches.slice(0, 2).map(m => m.name);
 
   if (logCallback) {
-    logCallback(`John -> Inventory Agent: recommended in-stock items: ${recommendations.join(', ')}`);
+    logCallback(`Luma -> Inventory Agent: recommended in-stock items: ${recommendations.join(', ')}`);
   }
 
   return recommendations;
