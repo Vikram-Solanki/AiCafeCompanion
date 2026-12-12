@@ -1,13 +1,13 @@
 # The Brew Room Autonomous Café ☕✨
 
-A staffless, autonomous underwater-themed café powered by Google Gemini and Express. John is an AI barista who listens to customer orders, recommends in-stock items, coordinates an autonomous fulfillment rail, and provides business analytics through an authenticated owner portal.
+A staffless, autonomous underwater-themed café powered by Google Gemini and Express. Luma is an AI barista who listens to customer orders, recommends in-stock items, coordinates an autonomous fulfillment rail, and provides business analytics through an authenticated owner portal.
 
 ---
 
 ## 🌊 System Architecture
 
 ### 1. Multi-Agent AI System (`/server/agents`)
-- **John (Orchestrator)**: Gemini-powered barista using function calling. Keeps all spoken voice replies to 1–2 friendly, natural sentences.
+- **Luma (Orchestrator)**: Gemini-powered barista using function calling. Keeps all spoken voice replies to 1–2 friendly, natural sentences.
 - **Order Agent**: Gemini-powered conversational parser for natural language, Hinglish, quantities, and beverage variations, mapping them to exact menu items.
 - **Inventory Agent**: Deterministic stock checks, atomic reservations, sold-out guards, and intelligent substitute recommendations.
 - **Wait-Time Agent**: Dynamic wait estimation (2 mins per drink, 5 mins per food item, plus 2 mins per preparing queue item).
@@ -20,8 +20,8 @@ A staffless, autonomous underwater-themed café powered by Google Gemini and Exp
 
 ### 3. Customer Kiosk (`/public/index.html`)
 - Underwater aesthetic with seafoam gradients, ambient rising bubbles, and swaying flora.
-- John silhouette with an interactive glowing pearl orb responding to speech states (waiting, listening, thinking, speaking).
-- Continuous speech recognition (en-IN / en-GB / en-US) waking on "Hi John", "Hey John", or "Hello John".
+- Luma silhouette with an interactive glowing pearl orb responding to speech states (waiting, listening, thinking, speaking).
+- Continuous speech recognition (en-IN / en-GB / en-US) waking on "Hi Luma", "Hey Luma", or "Hello Luma".
 - Real-time preparation & ready board showing sequential order IDs (e.g., A101, A102).
 - Zero customer-facing stock numbers or sales data.
 
