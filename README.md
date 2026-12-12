@@ -1,4 +1,4 @@
-# John's Autonomous Café ☕✨
+# The Brew Room Autonomous Café ☕✨
 
 A staffless, autonomous underwater-themed café powered by Google Gemini and Express. John is an AI barista who listens to customer orders, recommends in-stock items, coordinates an autonomous fulfillment rail, and provides business analytics through an authenticated owner portal.
 
