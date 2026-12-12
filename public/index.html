@@ -1334,6 +1334,14 @@
            (Classic Coffee Brewing & Sourdough Sandwich Grilling Animations)
            ========================================================= -->
       <section class="fulfillment-section" id="fulfillmentSection" style="display: none;">
+        <!-- Quick Top Return Bar (Always visible without scrolling if user forgot an item) -->
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="order-more-btn" style="padding:10px 18px;font-size:0.86rem;" onclick="showMenuAgain()">
+            <span>← Back to Menu / Order More</span>
+          </button>
+          <span style="font-size:0.8rem;color:var(--espresso-muted);font-weight:600;">Forgot something? Tap to add a new order anytime</span>
+        </div>
+
         <!-- Order Summary Breakdown Card (No popup box) -->
         <div class="order-summary-card" id="orderSummaryCard">
           <div class="summary-card-header">
@@ -1521,13 +1529,16 @@
     let hasUserInteracted = false;
     let isSpeaking = false;
 
-    // Load voices and select preferred English voice: en-IN > en-GB > en-US
+    // Load voices and select the warmest human-like English voice available
     function loadVoices() {
       if (!('speechSynthesis' in window)) return;
       availableVoices = window.speechSynthesis.getVoices();
 
-      // Find en-IN voice first
-      chosenVoice = availableVoices.find(v => v.lang === 'en-IN' || v.lang.startsWith('en-IN'))
+      const isNatural = v => /natural|google|samantha|karen|veena|aria|jenny|sonia/i.test(v.name || '');
+
+      chosenVoice =
+        availableVoices.find(v => v.lang.startsWith('en') && isNatural(v))
+        || availableVoices.find(v => v.lang === 'en-IN' || v.lang.startsWith('en-IN'))
         || availableVoices.find(v => v.lang === 'en-GB' || v.lang.startsWith('en-GB'))
         || availableVoices.find(v => v.lang === 'en-US' || v.lang.startsWith('en-US'))
         || availableVoices.find(v => v.lang.startsWith('en'))
@@ -1539,9 +1550,43 @@
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    // Speak text aloud using Luma's voice (with Chromium onend safety timeout)
+    // Speak text aloud using Luma's voice while keeping barge-in interruption active
     let activeSpeechWatchdog = null;
+    let activeSpeechFinish = null;
+    let lastSpokenText = '';
     window.__activeUtterance = null;
+
+    function isSelfEcho(heardText) {
+      const cleanHeard = (heardText || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+      if (!cleanHeard || !lastSpokenText) return false;
+
+      const spokenClean = lastSpokenText.toLowerCase().replace(/[^a-z0-9\s]/g, '');
+      const spokenWords = new Set(spokenClean.split(/\s+/).filter(w => w.length >= 2));
+      const heardWords = cleanHeard.split(/\s+/).filter(w => w.length >= 2);
+      if (heardWords.length === 0) return true;
+
+      let overlap = 0;
+      heardWords.forEach(w => {
+        if (spokenWords.has(w)) overlap++;
+      });
+      // If >= 60% of words match what Luma is actively saying, treat as speaker echo
+      return (overlap / heardWords.length) >= 0.6;
+    }
+
+    function bargeInStopSpeaking() {
+      if (!isSpeaking) return;
+      console.log('[Barge-In] Customer interrupted Luma — stopping speech to listen');
+      clearTimeout(activeSpeechWatchdog);
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      isSpeaking = false;
+      window.__activeUtterance = null;
+      activeSpeechFinish = null;
+      if (isAwake) {
+        setOrbState("listening");
+      }
+    }
 
     function speakText(text, callback) {
       if (!('speechSynthesis' in window)) {
@@ -1559,10 +1604,9 @@
 
       try {
         clearTimeout(activeSpeechWatchdog);
-        // Pause microphone while Luma speaks so she doesn't hear herself
-        pauseSpeechRecognition();
+        lastSpokenText = text || '';
 
-        // Cancel any previous utterance, then wait 60ms to avoid Chrome's cancel+speak silent drop bug
+        // Keep recognition active for human-like barge-in interruption; cancel any prior speech
         window.speechSynthesis.cancel();
 
         let hasFinished = false;
@@ -1572,17 +1616,25 @@
           clearTimeout(activeSpeechWatchdog);
           isSpeaking = false;
           window.__activeUtterance = null;
-          resumeSpeechRecognition();
+          activeSpeechFinish = null;
+          setTimeout(() => { lastSpokenText = ''; }, 900);
+          ensureSpeechRecognitionRunning();
+          if (isAwake) {
+            setOrbState("listening");
+          } else {
+            setOrbState("idle");
+          }
           if (callback) callback();
         }
+        activeSpeechFinish = finishSpeaking;
 
         const utterance = new SpeechSynthesisUtterance(text);
         window.__activeUtterance = utterance;
         if (chosenVoice) {
           utterance.voice = chosenVoice;
         }
-        utterance.rate = 1.0;
-        utterance.pitch = 1.0;
+        utterance.rate = 0.96;
+        utterance.pitch = 1.02;
 
         utterance.onstart = function () {
           isSpeaking = true;
@@ -1598,8 +1650,8 @@
           finishSpeaking();
         };
 
-        // Safety watchdog: guarantees mic resumes even if browser fails to fire utterance.onend
-        const fallbackMs = Math.min(14000, Math.max(4000, (text || '').length * 95));
+        // Safety watchdog: guarantees speaking state clears even if browser drops onend
+        const fallbackMs = Math.min(14000, Math.max(3800, (text || '').length * 95));
         activeSpeechWatchdog = setTimeout(finishSpeaking, fallbackMs);
 
         setTimeout(() => {
@@ -1612,7 +1664,7 @@
       } catch (err) {
         console.error('[Speech Error]', err);
         isSpeaking = false;
-        resumeSpeechRecognition();
+        ensureSpeechRecognitionRunning();
         if (callback) callback();
       }
     }
@@ -1678,12 +1730,12 @@
       if (transcriptBubble) transcriptBubble.style.opacity = '0';
     }
 
-    // Forgiving wake phrase matcher (handles speech-to-text variants like Luna / Loma / Leema)
+    // Forgiving wake phrase matcher (requires explicit Hi/Hey/Hello + Luma variant so background chatter doesn't wake)
     function matchesWakePhrase(text) {
       const t = (text || '').toLowerCase().trim();
       return (
         /\b(hi|hey|hello|helo|hai|ok|okay)\s+(luma|luna|loma|leema|looma|numa|roma|ruma)\b/.test(t) ||
-        /\b(luma|luna|loma)\b/.test(t)
+        /^luma$/i.test(t)
       );
     }
 
@@ -1709,13 +1761,13 @@
       };
 
       recognition.onresult = function (event) {
-        if (isSpeaking || isRecognitionPaused) return;
+        if (isRecognitionPaused) return;
 
         const results = event.results;
         const lastResult = results[results.length - 1];
         const isFinal = lastResult.isFinal;
 
-        // Collect all recognition alternatives to improve wake phrase reliability
+        // Collect all recognition alternatives to improve wake & barge-in reliability
         const alternatives = [];
         for (let i = 0; i < lastResult.length; i++) {
           alternatives.push(lastResult[i].transcript.trim());
@@ -1723,7 +1775,21 @@
         const transcript = alternatives[0] || '';
         const lowerTranscript = transcript.toLowerCase();
 
-        // Always show live transcript feedback when something is heard so user knows mic is alive
+        // While Luma is speaking: ignore speaker echo, but allow customer barge-in interruption!
+        if (isSpeaking) {
+          if (transcript.length < 3 || isSelfEcho(lowerTranscript)) {
+            return;
+          }
+          // Distinct customer speech detected while Luma is talking — stop TTS immediately & listen
+          bargeInStopSpeaking();
+          if (isAwake) {
+            showTranscriptBubble(transcript, isFinal);
+            resetSilenceTimer();
+          }
+          if (!isFinal) return;
+        }
+
+        // Always show live transcript feedback when something is heard
         if (transcript.length > 1) {
           if (isAwake) {
             showTranscriptBubble(transcript, isFinal);
@@ -1742,7 +1808,7 @@
             .trim();
         }
 
-        // Handle speech whether awake or waking seamlessly on any real utterance
+        // Quiet Standby: wake ONLY on explicit wake phrase ("Hi Luma") to avoid reacting to café noise
         if (!isAwake) {
           const matchedWake = alternatives.some(alt => matchesWakePhrase(alt));
           if (matchedWake && (Date.now() - lastWakeTimestamp > 2500)) {
@@ -1756,20 +1822,11 @@
             } else {
               wakeJohn();
             }
-            return;
-          }
-
-          // Even without the wake word, once mic is active, respond to any clear final phrase (2+ words)
-          if (isFinal && lowerTranscript.split(/\s+/).length >= 2) {
-            isAwake = true;
-            showMenuAgain();
-            resetSilenceTimer();
-            handleSpokenOrderInput(lowerTranscript);
           }
           return;
         }
 
-        // Only process final results for ordering/conversation
+        // Active Conversation: process ANY final phrase spoken to Luma
         if (!isFinal || !lowerTranscript) return;
 
         // If user says ONLY "Hi Luma" while already awake, reset timer cleanly
@@ -1782,10 +1839,7 @@
           ? (stripWakePrefix(lowerTranscript) || lowerTranscript)
           : lowerTranscript;
 
-        // Already awake: reset silence timer on voice activity
         resetSilenceTimer();
-
-        // Process whatever customer said through Luma's thinking agent
         handleSpokenOrderInput(cleanedInput);
       };
 
@@ -1914,8 +1968,9 @@
         wakePromptLine.classList.add("active");
         requestMicAndStartRecognition().then(ok => {
           if (ok && !isAwake) {
-            wakePromptLine.textContent = "Listening... say 'Hi Luma' (or tap Luma)";
-            wakePromptLine.classList.add("active");
+            // Healthy kiosk mode: wait quietly in standby for "Hi Luma" (or an explicit button tap)
+            wakePromptLine.textContent = "Standby — say 'Hi Luma' or tap 🎙 Listen";
+            wakePromptLine.classList.remove("active");
           }
         });
       } else {
@@ -1923,16 +1978,10 @@
       }
     };
 
-    // Tapping Luma's orb or Listen button wakes Luma immediately if already unlocked
+    // Clicking the Hero background enables mic standby; clicking Luma's orb or Listen button wakes Luma immediately
     window.handleHeroTap = function () {
       if (!hasUserInteracted) {
         window.handleFirstUserInteraction();
-        if (SpeechRecognition) {
-          // Also wake Luma directly on explicit orb tap so customer can talk immediately
-          setTimeout(() => {
-            if (!isAwake && !micPermissionBlocked) wakeJohn();
-          }, 350);
-        }
         return;
       }
 
@@ -1954,6 +2003,15 @@
 
     window.handleMicButtonTap = function (e) {
       if (e) e.stopPropagation();
+      if (!hasUserInteracted) {
+        window.handleFirstUserInteraction();
+        if (SpeechRecognition) {
+          setTimeout(() => {
+            if (!isAwake && !micPermissionBlocked) wakeJohn();
+          }, 300);
+        }
+        return;
+      }
       window.handleHeroTap();
     };
 
@@ -2006,25 +2064,25 @@
       });
     }
 
-    // Return Luma to sleep / waiting for wake phrase
+    // Return Luma to quiet standby / waiting for "Hi Luma"
     function sleepJohn() {
       isAwake = false;
       clearTimeout(silenceTimer);
       setOrbState("idle");
-      wakePromptLine.textContent = "Just say 'Hi Luma' to order";
+      wakePromptLine.textContent = "Quiet standby — say 'Hi Luma' or tap 🎙 Listen";
       wakePromptLine.classList.remove("active");
-      // Ensure recognition is running so "Hi Luma" is detected on next attempt
+      // Keep passive wake-word recognition alive cleanly
       ensureSpeechRecognitionRunning();
     }
 
-    // 120 seconds of inactivity while awake (paused while thinking/speaking)
-    function resetSilenceTimer() {
+    // Inactivity timer: 45s default during ordering, or custom shorter timeout (e.g. 12s post-order)
+    function resetSilenceTimer(timeoutMs = 45000) {
       clearTimeout(silenceTimer);
       silenceTimer = setTimeout(() => {
         if (isAwake && !isSpeaking) {
           sleepJohn();
         }
-      }, 120000);
+      }, timeoutMs);
     }
 
     // Debug Mode Check (?debug=1)
@@ -2134,11 +2192,13 @@
               items: data.items,
               pun: data.pun
             });
-            // Stay listening after confirmation in case customer wants to add anything or chat
-            wakePromptLine.textContent = "Order placed! Say anything else for another order";
-            speakText(data.reply, function () {
+            // Speak a brief, low-noise confirmation (pun stays visible on screen),
+            // stay attentive for 12s in case customer forgot something, then return to quiet standby
+            const quietConfirm = `Order ${data.orderId} confirmed, ready in about ${data.waitMinutes} minute${data.waitMinutes > 1 ? 's' : ''}.`;
+            wakePromptLine.textContent = "Order placed! Say anything in 12s if you forgot an item";
+            speakText(quietConfirm, function () {
               setOrbState("listening");
-              resetSilenceTimer();
+              resetSilenceTimer(12000);
             });
 
           // AWAITING CONFIRMATION — show popup with order summary and Yes/Cancel buttons
@@ -2620,9 +2680,10 @@
             items: data.items || [item],
             pun: data.pun
           });
-          speakText(data.spokenAnnouncement, function () {
+          const quietTapConfirm = `Order ${data.orderId} placed, ready in about ${data.waitMinutes} minute${data.waitMinutes > 1 ? 's' : ''}.`;
+          speakText(quietTapConfirm, function () {
             setOrbState("listening");
-            resetSilenceTimer();
+            resetSilenceTimer(12000);
           });
         }
       } catch (err) {
@@ -2785,6 +2846,11 @@
 
       if (fulfillmentOrderId) fulfillmentOrderId.textContent = "Order #" + orderId;
       if (fulfillmentHeading) fulfillmentHeading.textContent = "Handcrafting Your Order";
+      const fulfillmentTimerChip = document.getElementById('fulfillmentTimerChip');
+      if (fulfillmentTimerChip) {
+        fulfillmentTimerChip.style.background = '';
+        fulfillmentTimerChip.innerHTML = '⏱️ Estimated Wait: <strong id="fulfillmentWaitTime">~' + (waitMinutes || 2) + ' min' + (waitMinutes > 1 ? 's' : '') + '</strong>';
+      }
       if (fulfillmentWaitTime) fulfillmentWaitTime.textContent = "~" + (waitMinutes || 2) + " min" + (waitMinutes > 1 ? 's' : '');
 
       // Check items to show coffee brewing, sandwich grilling, or both
@@ -2825,6 +2891,7 @@
     }
 
     function showMenuAgain() {
+      currentFulfillmentOrderId = null;
       const menuSection = document.getElementById('menuSection');
       const fulfillmentSection = document.getElementById('fulfillmentSection');
       if (fulfillmentSection) {
